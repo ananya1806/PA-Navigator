@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<div class="banner {{ 'ok' if chain.ok else 'bad' }}">
+  {% if chain.ok %}Hash chain verified: {{ chain.rows_checked }} rows ({{ chain.unsealed }} not yet sealed).
+  {% else %}Hash chain broken at row {{ chain.first_bad_seq }}: {{ chain.reason }}.{% endif %}</div>
+<form method="get" action="/console/audit" class="card">
+  <label>Filter by case id <input type="text" name="case" value="{{ case }}"></label>
+</form>
+<table>
+  <thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Decision</th><th>Policies</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td class="muted">{{ r.seq }}</td>
+    <td class="muted">{{ r.ts.isoformat()[:19] }}</td>
+    <td class="mono">{{ r.actor }}</td>
+    <td>{% if r.action.startswith('security.') %}<span class="badge b-bad">{{ r.action }}</span>{% else %}{{ r.action }}{% endif %}</td>
+    <td>{{ r.decision or '' }}</td>
+    <td class="mono">{{ r.policy_ids|join(', ') }}</td>
+    <td class="muted mono">{% if r.case_id %}<a href="/console/cases/{{ r.case_id }}">case</a> {% endif %}{{ (r.details|tojson)[:160] }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

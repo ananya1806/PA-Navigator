@@ -1,0 +1,27 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: navigator
+          POSTGRES_PASSWORD: navigator
+          POSTGRES_DB: navigator_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U navigator" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NAV_TEST_DATABASE_URL: postgresql+psycopg://navigator:navigator@localhost:5432/navigator_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests scripts migrations evals
+      - run: uv run mypy src
+      - run: uv run pytest -q -m "not integration"

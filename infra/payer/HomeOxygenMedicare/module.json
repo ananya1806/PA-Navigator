@@ -1,0 +1,23 @@
+{
+  "name": "HomeOxygenMedicare",
+  "version": "1.0.1",
+  "policy": "NCD 240.2 v2 (effective 2021-09-27), Home Use of Oxygen",
+  "service_codes": [
+    "E0424",
+    "E0431"
+  ],
+  "payer_identifier": {
+    "system": "urn:oid:2.16.840.1.113883.6.300",
+    "code": "00001"
+  },
+  "replaces_plan_definitions": [
+    "home-oxygen-therapy"
+  ],
+  "rule_library": "HomeOxygenMedicareRule",
+  "prepop_library": "HomeOxygenMedicarePrepop",
+  "questionnaires": [
+    "questionnaire.json",
+    "additional-documentation.json"
+  ],
+  "criteria_library": "HomeOxygenMedicareCriteria"
+}

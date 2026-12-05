@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Problem{% endblock %}
+{% block content %}
+<h1>That didn't work</h1>
+<div class="banner bad">{{ message }}</div>
+<p><a href="/console">Back to the queue</a>{% if not user %} · <a href="/console/login">Sign in</a>{% endif %}</p>
+{% endblock %}

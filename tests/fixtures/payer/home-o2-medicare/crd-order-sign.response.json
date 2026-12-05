@@ -1,0 +1,106 @@
+{
+ "cards": [],
+ "systemActions": [
+  {
+   "type": "update",
+   "resource": {
+    "id": "nav-order-4281-e0424",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-05T14:10:36.095+00:00"
+    },
+    "intent": "order",
+    "status": "active",
+    "subject": {
+     "reference": "Patient/4281"
+    },
+    "priority": "routine",
+    "extension": [
+     {
+      "url": "http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-coverage-information",
+      "extension": [
+       {
+        "url": "coverage",
+        "valueReference": {
+         "reference": "Coverage/nav-cov-4281"
+        }
+       },
+       {
+        "url": "covered",
+        "valueCode": "covered"
+       },
+       {
+        "url": "pa-needed",
+        "valueCode": "auth-needed"
+       },
+       {
+        "url": "doc-needed",
+        "valueCode": "clinical"
+       },
+       {
+        "url": "doc-purpose",
+        "valueCode": "withpa"
+       },
+       {
+        "url": "questionnaire",
+        "valueCanonical": "http://pa-navigator.example/fhir/Questionnaire/home-o2-medicare"
+       },
+       {
+        "url": "reason",
+        "valueCodeableConcept": {
+         "text": "Documentation required per payer policy"
+        }
+       },
+       {
+        "url": "billingCode",
+        "valueCoding": {
+         "code": "E0424",
+         "system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+         "display": "Stationary compressed gaseous oxygen system, rental"
+        }
+       },
+       {
+        "url": "date",
+        "valueDate": "2026-12-05"
+       },
+       {
+        "url": "coverage-assertion-id",
+        "valueString": "home-oxygen-medicare-2026-12-05-nav-cov-4281"
+       }
+      ]
+     }
+    ],
+    "insurance": [
+     {
+      "reference": "Coverage/nav-cov-4281"
+     }
+    ],
+    "requester": {
+     "reference": "PractitionerRole/nav-prac-role-1"
+    },
+    "authoredOn": "2026-12-01T09:00:00Z",
+    "reasonCode": [
+     {
+      "coding": [
+       {
+        "code": "J44.9",
+        "system": "http://hl7.org/fhir/sid/icd-10-cm"
+       }
+      ]
+     }
+    ],
+    "resourceType": "DeviceRequest",
+    "codeCodeableConcept": {
+     "coding": [
+      {
+       "code": "E0424",
+       "system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+       "display": "Stationary compressed gaseous oxygen system, rental"
+      }
+     ]
+    }
+   },
+   "description": "Add coverage information to DeviceRequest"
+  }
+ ]
+}

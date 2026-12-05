@@ -1,0 +1,708 @@
+{
+  "resourceType": "Parameters",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/dtr-qpackage-output-parameters"
+    ]
+  },
+  "parameter": [
+    {
+      "name": "packagebundle",
+      "resource": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/DTR-QPackageBundle"
+          ]
+        },
+        "type": "collection",
+        "entry": [
+          {
+            "fullUrl": "http://localhost:8081/fhir/Questionnaire/home-o2-std-questionnaire",
+            "resource": {
+              "resourceType": "Questionnaire",
+              "id": "home-o2-std-questionnaire",
+              "meta": {
+                "versionId": "2",
+                "lastUpdated": "2026-12-05T06:21:16.933+00:00",
+                "profile": [
+                  "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/dtr-std-questionnaire"
+                ]
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/questionnaireAudience",
+                  "valueCode": "clinical"
+                },
+                {
+                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/request-specific",
+                  "valueBoolean": false
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/rendering-styleSensitive",
+                  "valueBoolean": false
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-entryMode",
+                  "valueCode": "sequential"
+                },
+                {
+                  "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-Questionnaire.versionAlgorithm[x]",
+                  "valueCoding": {
+                    "system": "http://hl7.org/fhir/version-algorithm",
+                    "code": "semver"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/estimated-completion-time",
+                  "extension": [
+                    {
+                      "url": "clinicalTime",
+                      "valueCode": "under-5min"
+                    },
+                    {
+                      "url": "totalTime",
+                      "valueCode": "under-5min"
+                    }
+                  ]
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/cqf-library",
+                  "valueCanonical": "http://example.org/fhir/Library/BasicPatientInfoPrepopulation|1.0.0"
+                },
+                {
+                  "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-launchContext",
+                  "extension": [
+                    {
+                      "url": "name",
+                      "valueCoding": {
+                        "system": "http://hl7.org/fhir/uv/sdc/CodeSystem/launchContext",
+                        "code": "patient"
+                      }
+                    },
+                    {
+                      "url": "type",
+                      "valueCode": "Patient"
+                    },
+                    {
+                      "url": "description",
+                      "valueString": "The Patient who is the subject of the QuestionnaireResponse; establishes the CQL Patient context used by BasicPatientInfoPrepopulation."
+                    }
+                  ]
+                }
+              ],
+              "url": "http://example.org/fhir/Questionnaire/home-o2-std-questionnaire",
+              "name": "HomeOxygenTherapyStdQuestionnaire",
+              "title": "Home Oxygen Therapy Order Template",
+              "status": "active",
+              "subjectType": [
+                "Patient"
+              ],
+              "date": "2020-01-13T00:00:00+00:00",
+              "publisher": "HL7 International / Clinical Decision Support",
+              "contact": [
+                {
+                  "name": "HL7 International / Clinical Decision Support",
+                  "telecom": [
+                    {
+                      "system": "url",
+                      "value": "http://www.hl7.org/Special/committees/dss"
+                    }
+                  ]
+                }
+              ],
+              "jurisdiction": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:iso:std:iso:3166",
+                      "code": "US"
+                    }
+                  ]
+                }
+              ],
+              "item": [
+                {
+                  "linkId": "1",
+                  "text": "Patient Information",
+                  "type": "group",
+                  "item": [
+                    {
+                      "linkId": "1.demographics",
+                      "text": "Patient Demographics",
+                      "type": "group",
+                      "item": [
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                              "valueExpression": {
+                                "extension": [
+                                  {
+                                    "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                                    "valueExpression": {
+                                      "language": "application/elm+json",
+                                      "expression": "{\"type\":\"ExpressionRef\",\"name\":\"FirstName\",\"libraryName\":\"BasicPatientInfoPrepopulation\"}"
+                                    }
+                                  }
+                                ],
+                                "language": "text/cql-identifier",
+                                "expression": "FirstName",
+                                "reference": "http://example.org/fhir/Library/BasicPatientInfoPrepopulation|1.0.0"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.1",
+                          "text": "First Name",
+                          "type": "string",
+                          "required": false
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                              "valueExpression": {
+                                "extension": [
+                                  {
+                                    "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                                    "valueExpression": {
+                                      "language": "application/elm+json",
+                                      "expression": "{\"type\":\"ExpressionRef\",\"name\":\"MiddleInitial\",\"libraryName\":\"BasicPatientInfoPrepopulation\"}"
+                                    }
+                                  }
+                                ],
+                                "language": "text/cql-identifier",
+                                "expression": "MiddleInitial",
+                                "reference": "http://example.org/fhir/Library/BasicPatientInfoPrepopulation|1.0.0"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.2",
+                          "text": "Middle Name",
+                          "type": "string",
+                          "required": false
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                              "valueExpression": {
+                                "extension": [
+                                  {
+                                    "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                                    "valueExpression": {
+                                      "language": "application/elm+json",
+                                      "expression": "{\"type\":\"ExpressionRef\",\"name\":\"LastName\",\"libraryName\":\"BasicPatientInfoPrepopulation\"}"
+                                    }
+                                  }
+                                ],
+                                "language": "text/cql-identifier",
+                                "expression": "LastName",
+                                "reference": "http://example.org/fhir/Library/BasicPatientInfoPrepopulation|1.0.0"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.3",
+                          "text": "Last Name",
+                          "type": "string",
+                          "required": false
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                              "valueExpression": {
+                                "extension": [
+                                  {
+                                    "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                                    "valueExpression": {
+                                      "language": "application/elm+json",
+                                      "expression": "{\"type\":\"ExpressionRef\",\"name\":\"DateOfBirth\",\"libraryName\":\"BasicPatientInfoPrepopulation\"}"
+                                    }
+                                  }
+                                ],
+                                "language": "text/cql-identifier",
+                                "expression": "DateOfBirth",
+                                "reference": "http://example.org/fhir/Library/BasicPatientInfoPrepopulation|1.0.0"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.4",
+                          "text": "Date of Birth",
+                          "type": "date",
+                          "required": false
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                              "valueExpression": {
+                                "extension": [
+                                  {
+                                    "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                                    "valueExpression": {
+                                      "language": "application/elm+json",
+                                      "expression": "{\"type\":\"ExpressionRef\",\"name\":\"Gender\",\"libraryName\":\"BasicPatientInfoPrepopulation\"}"
+                                    }
+                                  }
+                                ],
+                                "language": "text/cql-identifier",
+                                "expression": "Gender",
+                                "reference": "http://example.org/fhir/Library/BasicPatientInfoPrepopulation|1.0.0"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.5",
+                          "text": "What is this person's gender?",
+                          "type": "choice",
+                          "required": false,
+                          "answerValueSet": "http://hl7.org/fhir/ValueSet/administrative-gender"
+                        }
+                      ]
+                    },
+                    {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                          "valueDecimal": 1
+                        },
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                          "valueDecimal": 400
+                        },
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/maxDecimalPlaces",
+                          "valueInteger": 2
+                        }
+                      ],
+                      "linkId": "1.5",
+                      "text": "Enter your weight in lb",
+                      "type": "decimal"
+                    },
+                    {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/mimeType",
+                          "valueCode": "image/jpeg"
+                        },
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/maxSize",
+                          "valueDecimal": 1048576
+                        }
+                      ],
+                      "linkId": "1.6",
+                      "text": "Attach latest x-ray",
+                      "type": "attachment"
+                    }
+                  ]
+                },
+                {
+                  "linkId": "2",
+                  "text": "Calculation",
+                  "type": "group",
+                  "item": [
+                    {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                          "valueExpression": {
+                            "extension": [
+                              {
+                                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                                "valueExpression": {
+                                  "language": "application/elm+json",
+                                  "expression": "corresponding elm data"
+                                }
+                              }
+                            ],
+                            "description": "deadline for submission",
+                            "language": "text/fhirpath",
+                            "expression": "today() + 7 days"
+                          }
+                        }
+                      ],
+                      "linkId": "2.1",
+                      "text": "Deadline for submission (7 days from now)",
+                      "type": "date",
+                      "readOnly": true
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "http://localhost:8081/fhir/Library/BasicPatientInfoPrepopulation",
+            "resource": {
+              "resourceType": "Library",
+              "id": "BasicPatientInfoPrepopulation",
+              "meta": {
+                "versionId": "1",
+                "lastUpdated": "2026-12-05T06:21:18.763+00:00"
+              },
+              "url": "http://example.org/fhir/Library/BasicPatientInfoPrepopulation",
+              "version": "1.0.0",
+              "name": "BasicPatientInfoPrepopulation",
+              "title": "Basic Patient Information Prepopulation",
+              "status": "active",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/library-type",
+                    "code": "logic-library"
+                  }
+                ]
+              },
+              "relatedArtifact": [
+                {
+                  "type": "depends-on",
+                  "display": "FHIR Helpers",
+                  "resource": "http://fhir.org/guides/cqf/common/Library/FHIRHelpers|4.0.1"
+                }
+              ],
+              "content": [
+                {
+                  "contentType": "text/cql",
+                  "data": "bGlicmFyeSBCYXNpY1BhdGllbnRJbmZvUHJlcG9wdWxhdGlvbiB2ZXJzaW9uICcxLjAuMCcKdXNpbmcgRkhJUiB2ZXJzaW9uICc0LjAuMScKaW5jbHVkZSBGSElSSGVscGVycyB2ZXJzaW9uICc0LjAuMScgY2FsbGVkIEZISVJIZWxwZXJzCgpjb250ZXh0IFBhdGllbnQKCmRlZmluZSAiTGFzdE5hbWUiOiBQYXRpZW50Lm5hbWVbMF0uZmFtaWx5CmRlZmluZSAiRmlyc3ROYW1lIjogUGF0aWVudC5uYW1lWzBdLmdpdmVuWzBdCmRlZmluZSAiTWlkZGxlSW5pdGlhbCI6IFN1YnN0cmluZyhQYXRpZW50Lm5hbWVbMF0uZ2l2ZW5bMV0sIDAsIDEpCmRlZmluZSAiRGF0ZU9mQmlydGgiOiBQYXRpZW50LmJpcnRoRGF0ZQpkZWZpbmUgIkdlbmRlciI6IFBhdGllbnQuZ2VuZGVyCmRlZmluZSAiSG9tZUFkZHJlc3MiOiBzaW5nbGV0b24gZnJvbSAoUGF0aWVudC5hZGRyZXNzIEEgd2hlcmUgQS51c2UgPSAnaG9tZScpCmRlZmluZSAiUGhvbmUiOiBzaW5nbGV0b24gZnJvbSAoUGF0aWVudC50ZWxlY29tIFQgd2hlcmUgVC5zeXN0ZW0gPSAncGhvbmUnKQo="
+                },
+                {
+                  "contentType": "application/elm+json",
+                  "data": "eyJsaWJyYXJ5Ijp7ImxvY2FsSWQiOiIwIiwiYW5ub3RhdGlvbiI6W3sidHlwZSI6IkNxbFRvRWxtSW5mbyIsInRyYW5zbGF0b3JWZXJzaW9uIjoiNC40LjAiLCJ0cmFuc2xhdG9yT3B0aW9ucyI6IkVuYWJsZURhdGVSYW5nZU9wdGltaXphdGlvbixFbmFibGVBbm5vdGF0aW9ucyxFbmFibGVMb2NhdG9ycyxFbmFibGVSZXN1bHRUeXBlcyxFbmFibGVEZXRhaWxlZEVycm9ycyIsInNpZ25hdHVyZUxldmVsIjoiQWxsIn0seyJ0eXBlIjoiQW5ub3RhdGlvbiIsInQiOltdLCJzIjp7InIiOiIzMzIiLCJzIjpbeyJ2YWx1ZSI6WyIiLCJsaWJyYXJ5IEJhc2ljUGF0aWVudEluZm9QcmVwb3B1bGF0aW9uIHZlcnNpb24gJzEuMC4wJyJdfV19fV0sImlkZW50aWZpZXIiOnsiaWQiOiJCYXNpY1BhdGllbnRJbmZvUHJlcG9wdWxhdGlvbiIsInZlcnNpb24iOiIxLjAuMCJ9LCJzY2hlbWFJZGVudGlmaWVyIjp7ImlkIjoidXJuOmhsNy1vcmc6ZWxtIiwidmVyc2lvbiI6InIxIn0sInVzaW5ncyI6eyJkZWYiOlt7ImxvY2FsSWQiOiIxIiwibG9jYWxJZGVudGlmaWVyIjoiU3lzdGVtIiwidXJpIjoidXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxIiwiYW5ub3RhdGlvbiI6W119LHsibG9jYWxJZCI6IjIwNiIsImxvY2F0b3IiOiIyOjEtMjoyNiIsImxvY2FsSWRlbnRpZmllciI6IkZISVIiLCJ1cmkiOiJodHRwOi8vaGw3Lm9yZy9maGlyIiwidmVyc2lvbiI6IjQuMC4xIiwiYW5ub3RhdGlvbiI6W3sidHlwZSI6IkFubm90YXRpb24iLCJ0IjpbXSwicyI6eyJyIjoiMjA2IiwicyI6W3sidmFsdWUiOlsiIiwidXNpbmcgIl19LHsicyI6W3sidmFsdWUiOlsiRkhJUiJdfV19LHsidmFsdWUiOlsiIHZlcnNpb24gJzQuMC4xJyJdfV19fV19XX0sImluY2x1ZGVzIjp7ImRlZiI6W3sibG9jYWxJZCI6IjIwOCIsImxvY2F0b3IiOiIzOjEtMzo1NCIsImxvY2FsSWRlbnRpZmllciI6IkZISVJIZWxwZXJzIiwicGF0aCI6IkZISVJIZWxwZXJzIiwidmVyc2lvbiI6IjQuMC4xIiwiYW5ub3RhdGlvbiI6W3sidHlwZSI6IkFubm90YXRpb24iLCJ0IjpbXSwicyI6eyJyIjoiMjA4IiwicyI6W3sidmFsdWUiOlsiIiwiaW5jbHVkZSAiXX0seyJzIjpbeyJ2YWx1ZSI6WyJGSElSSGVscGVycyJdfV19LHsidmFsdWUiOlsiIHZlcnNpb24gIiwiJzQuMC4xJyIsIiBjYWxsZWQgIiwiRkhJUkhlbHBlcnMiXX1dfX1dfV19LCJjb250ZXh0cyI6eyJkZWYiOlt7ImxvY2FsSWQiOiIyMTMiLCJsb2NhdG9yIjoiNToxLTU6MTUiLCJuYW1lIjoiUGF0aWVudCIsImFubm90YXRpb24iOltdfV19LCJzdGF0ZW1lbnRzIjp7ImRlZiI6W3sibG9jYWxJZCI6IjIxMSIsImxvY2F0b3IiOiI1OjEtNToxNSIsIm5hbWUiOiJQYXRpZW50IiwiY29udGV4dCI6IlBhdGllbnQiLCJhbm5vdGF0aW9uIjpbXSwiZXhwcmVzc2lvbiI6eyJ0eXBlIjoiU2luZ2xldG9uRnJvbSIsImxvY2FsSWQiOiIyMTIiLCJhbm5vdGF0aW9uIjpbXSwic2lnbmF0dXJlIjpbXSwib3BlcmFuZCI6eyJ0eXBlIjoiUmV0cmlldmUiLCJsb2NhbElkIjoiMjEwIiwibG9jYXRvciI6IjU6MS01OjE1IiwiZGF0YVR5cGUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1QYXRpZW50IiwidGVtcGxhdGVJZCI6Imh0dHA6Ly9obDcub3JnL2ZoaXIvU3RydWN0dXJlRGVmaW5pdGlvbi9QYXRpZW50IiwiYW5ub3RhdGlvbiI6W10sImluY2x1ZGUiOltdLCJjb2RlRmlsdGVyIjpbXSwiZGF0ZUZpbHRlciI6W10sIm90aGVyRmlsdGVyIjpbXX19fSx7ImxvY2FsSWQiOiIyMTYiLCJsb2NhdG9yIjoiNzoxLTc6NDEiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfXN0cmluZyIsIm5hbWUiOiJMYXN0TmFtZSIsImNvbnRleHQiOiJQYXRpZW50IiwiYWNjZXNzTGV2ZWwiOiJQdWJsaWMiLCJhbm5vdGF0aW9uIjpbeyJ0eXBlIjoiQW5ub3RhdGlvbiIsInQiOltdLCJzIjp7InIiOiIyMTYiLCJzIjpbeyJ2YWx1ZSI6WyIiLCJkZWZpbmUgIiwiXCJMYXN0TmFtZVwiIiwiOiAiXX0seyJyIjoiMjI4IiwicyI6W3siciI6IjIxNyIsInMiOlt7InIiOiIyMTkiLCJzIjpbeyJyIjoiMjE4IiwicyI6W3sidmFsdWUiOlsiUGF0aWVudCJdfV19LHsidmFsdWUiOlsiLiJdfSx7InIiOiIyMTkiLCJzIjpbeyJ2YWx1ZSI6WyJuYW1lIl19XX1dfSx7InIiOiIyMjQiLCJ2YWx1ZSI6WyJbIiwiMCIsIl0iXX1dfSx7InZhbHVlIjpbIi4iXX0seyJyIjoiMjI4IiwicyI6W3sidmFsdWUiOlsiZmFtaWx5Il19XX1dfV19fV0sImV4cHJlc3Npb24iOnsidHlwZSI6IlByb3BlcnR5IiwibG9jYWxJZCI6IjIyOCIsImxvY2F0b3IiOiI3OjIwLTc6NDEiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfXN0cmluZyIsInBhdGgiOiJmYW1pbHkiLCJhbm5vdGF0aW9uIjpbXSwic291cmNlIjp7InR5cGUiOiJJbmRleGVyIiwibG9jYWxJZCI6IjIxNyIsImxvY2F0b3IiOiI3OjIwLTc6MzQiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfUh1bWFuTmFtZSIsImFubm90YXRpb24iOltdLCJzaWduYXR1cmUiOlt7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyMjUiLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyMjYiLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9SHVtYW5OYW1lIiwiYW5ub3RhdGlvbiI6W119fSx7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjI3IiwibmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsImFubm90YXRpb24iOltdfV0sIm9wZXJhbmQiOlt7InR5cGUiOiJQcm9wZXJ0eSIsImxvY2FsSWQiOiIyMTkiLCJsb2NhdG9yIjoiNzoyMC03OjMxIiwicGF0aCI6Im5hbWUiLCJhbm5vdGF0aW9uIjpbXSwicmVzdWx0VHlwZVNwZWNpZmllciI6eyJ0eXBlIjoiTGlzdFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjIyIiwiYW5ub3RhdGlvbiI6W10sImVsZW1lbnRUeXBlIjp7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjIzIiwibmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfUh1bWFuTmFtZSIsImFubm90YXRpb24iOltdfX0sInNvdXJjZSI6eyJ0eXBlIjoiRXhwcmVzc2lvblJlZiIsImxvY2FsSWQiOiIyMTgiLCJsb2NhdG9yIjoiNzoyMC03OjI2IiwicmVzdWx0VHlwZU5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1QYXRpZW50IiwibmFtZSI6IlBhdGllbnQiLCJhbm5vdGF0aW9uIjpbXX19LHsidHlwZSI6IkxpdGVyYWwiLCJsb2NhbElkIjoiMjI0IiwibG9jYXRvciI6Ijc6MzMiLCJyZXN1bHRUeXBlTmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsInZhbHVlVHlwZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsInZhbHVlIjoiMCIsImFubm90YXRpb24iOltdfV19fX0seyJsb2NhbElkIjoiMjMxIiwibG9jYXRvciI6Ijg6MS04OjQ0IiwicmVzdWx0VHlwZU5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1zdHJpbmciLCJuYW1lIjoiRmlyc3ROYW1lIiwiY29udGV4dCI6IlBhdGllbnQiLCJhY2Nlc3NMZXZlbCI6IlB1YmxpYyIsImFubm90YXRpb24iOlt7InR5cGUiOiJBbm5vdGF0aW9uIiwidCI6W10sInMiOnsiciI6IjIzMSIsInMiOlt7InZhbHVlIjpbIiIsImRlZmluZSAiLCJcIkZpcnN0TmFtZVwiIiwiOiAiXX0seyJyIjoiMjMyIiwicyI6W3siciI6IjI0NCIsInMiOlt7InIiOiIyMzMiLCJzIjpbeyJyIjoiMjM1IiwicyI6W3siciI6IjIzNCIsInMiOlt7InZhbHVlIjpbIlBhdGllbnQiXX1dfSx7InZhbHVlIjpbIi4iXX0seyJyIjoiMjM1IiwicyI6W3sidmFsdWUiOlsibmFtZSJdfV19XX0seyJyIjoiMjQwIiwidmFsdWUiOlsiWyIsIjAiLCJdIl19XX0seyJ2YWx1ZSI6WyIuIl19LHsiciI6IjI0NCIsInMiOlt7InZhbHVlIjpbImdpdmVuIl19XX1dfSx7InIiOiIyNDkiLCJ2YWx1ZSI6WyJbIiwiMCIsIl0iXX1dfV19fV0sImV4cHJlc3Npb24iOnsidHlwZSI6IkluZGV4ZXIiLCJsb2NhbElkIjoiMjMyIiwibG9jYXRvciI6Ijg6MjEtODo0NCIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9c3RyaW5nIiwiYW5ub3RhdGlvbiI6W10sInNpZ25hdHVyZSI6W3sidHlwZSI6Ikxpc3RUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI1MCIsImFubm90YXRpb24iOltdLCJlbGVtZW50VHlwZSI6eyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI1MSIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1zdHJpbmciLCJhbm5vdGF0aW9uIjpbXX19LHsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyNTIiLCJuYW1lIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1JbnRlZ2VyIiwiYW5ub3RhdGlvbiI6W119XSwib3BlcmFuZCI6W3sidHlwZSI6IlByb3BlcnR5IiwibG9jYWxJZCI6IjI0NCIsImxvY2F0b3IiOiI4OjIxLTg6NDEiLCJwYXRoIjoiZ2l2ZW4iLCJhbm5vdGF0aW9uIjpbXSwicmVzdWx0VHlwZVNwZWNpZmllciI6eyJ0eXBlIjoiTGlzdFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjQ3IiwiYW5ub3RhdGlvbiI6W10sImVsZW1lbnRUeXBlIjp7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjQ4IiwibmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfXN0cmluZyIsImFubm90YXRpb24iOltdfX0sInNvdXJjZSI6eyJ0eXBlIjoiSW5kZXhlciIsImxvY2FsSWQiOiIyMzMiLCJsb2NhdG9yIjoiODoyMS04OjM1IiwicmVzdWx0VHlwZU5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1IdW1hbk5hbWUiLCJhbm5vdGF0aW9uIjpbXSwic2lnbmF0dXJlIjpbeyJ0eXBlIjoiTGlzdFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjQxIiwiYW5ub3RhdGlvbiI6W10sImVsZW1lbnRUeXBlIjp7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjQyIiwibmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfUh1bWFuTmFtZSIsImFubm90YXRpb24iOltdfX0seyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI0MyIsIm5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUludGVnZXIiLCJhbm5vdGF0aW9uIjpbXX1dLCJvcGVyYW5kIjpbeyJ0eXBlIjoiUHJvcGVydHkiLCJsb2NhbElkIjoiMjM1IiwibG9jYXRvciI6Ijg6MjEtODozMiIsInBhdGgiOiJuYW1lIiwiYW5ub3RhdGlvbiI6W10sInJlc3VsdFR5cGVTcGVjaWZpZXIiOnsidHlwZSI6Ikxpc3RUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjIzOCIsImFubm90YXRpb24iOltdLCJlbGVtZW50VHlwZSI6eyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjIzOSIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1IdW1hbk5hbWUiLCJhbm5vdGF0aW9uIjpbXX19LCJzb3VyY2UiOnsidHlwZSI6IkV4cHJlc3Npb25SZWYiLCJsb2NhbElkIjoiMjM0IiwibG9jYXRvciI6Ijg6MjEtODoyNyIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9UGF0aWVudCIsIm5hbWUiOiJQYXRpZW50IiwiYW5ub3RhdGlvbiI6W119fSx7InR5cGUiOiJMaXRlcmFsIiwibG9jYWxJZCI6IjI0MCIsImxvY2F0b3IiOiI4OjM0IiwicmVzdWx0VHlwZU5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUludGVnZXIiLCJ2YWx1ZVR5cGUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUludGVnZXIiLCJ2YWx1ZSI6IjAiLCJhbm5vdGF0aW9uIjpbXX1dfX0seyJ0eXBlIjoiTGl0ZXJhbCIsImxvY2FsSWQiOiIyNDkiLCJsb2NhdG9yIjoiODo0MyIsInJlc3VsdFR5cGVOYW1lIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1JbnRlZ2VyIiwidmFsdWVUeXBlIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1JbnRlZ2VyIiwidmFsdWUiOiIwIiwiYW5ub3RhdGlvbiI6W119XX19LHsibG9jYWxJZCI6IjI1NSIsImxvY2F0b3IiOiI5OjEtOTo2NSIsInJlc3VsdFR5cGVOYW1lIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1TdHJpbmciLCJuYW1lIjoiTWlkZGxlSW5pdGlhbCIsImNvbnRleHQiOiJQYXRpZW50IiwiYWNjZXNzTGV2ZWwiOiJQdWJsaWMiLCJhbm5vdGF0aW9uIjpbeyJ0eXBlIjoiQW5ub3RhdGlvbiIsInQiOltdLCJzIjp7InIiOiIyNTUiLCJzIjpbeyJ2YWx1ZSI6WyIiLCJkZWZpbmUgIiwiXCJNaWRkbGVJbml0aWFsXCIiLCI6ICJdfSx7InIiOiIyODYiLCJzIjpbeyJ2YWx1ZSI6WyJTdWJzdHJpbmciLCIoIl19LHsiciI6IjI1NiIsInMiOlt7InIiOiIyNjgiLCJzIjpbeyJyIjoiMjU3IiwicyI6W3siciI6IjI1OSIsInMiOlt7InIiOiIyNTgiLCJzIjpbeyJ2YWx1ZSI6WyJQYXRpZW50Il19XX0seyJ2YWx1ZSI6WyIuIl19LHsiciI6IjI1OSIsInMiOlt7InZhbHVlIjpbIm5hbWUiXX1dfV19LHsiciI6IjI2NCIsInZhbHVlIjpbIlsiLCIwIiwiXSJdfV19LHsidmFsdWUiOlsiLiJdfSx7InIiOiIyNjgiLCJzIjpbeyJ2YWx1ZSI6WyJnaXZlbiJdfV19XX0seyJyIjoiMjczIiwidmFsdWUiOlsiWyIsIjEiLCJdIl19XX0seyJyIjoiMjc3IiwidmFsdWUiOlsiLCAiLCIwIiwiLCAiLCIxIiwiKSJdfV19XX19XSwiZXhwcmVzc2lvbiI6eyJ0eXBlIjoiU3Vic3RyaW5nIiwibG9jYWxJZCI6IjI4NiIsImxvY2F0b3IiOiI5OjI1LTk6NjUiLCJyZXN1bHRUeXBlTmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9U3RyaW5nIiwiYW5ub3RhdGlvbiI6W10sInNpZ25hdHVyZSI6W3sidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyODkiLCJuYW1lIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1TdHJpbmciLCJhbm5vdGF0aW9uIjpbXX0seyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI5MCIsIm5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUludGVnZXIiLCJhbm5vdGF0aW9uIjpbXX0seyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI5MSIsIm5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUludGVnZXIiLCJhbm5vdGF0aW9uIjpbXX1dLCJzdHJpbmdUb1N1YiI6eyJ0eXBlIjoiRnVuY3Rpb25SZWYiLCJsb2NhbElkIjoiMjg3IiwibmFtZSI6IlRvU3RyaW5nIiwibGlicmFyeU5hbWUiOiJGSElSSGVscGVycyIsImFubm90YXRpb24iOltdLCJzaWduYXR1cmUiOlt7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjg4IiwibmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfXN0cmluZyIsImFubm90YXRpb24iOltdfV0sIm9wZXJhbmQiOlt7InR5cGUiOiJJbmRleGVyIiwibG9jYWxJZCI6IjI1NiIsImxvY2F0b3IiOiI5OjM1LTk6NTgiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfXN0cmluZyIsImFubm90YXRpb24iOltdLCJzaWduYXR1cmUiOlt7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyNzQiLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyNzUiLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9c3RyaW5nIiwiYW5ub3RhdGlvbiI6W119fSx7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMjc2IiwibmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsImFubm90YXRpb24iOltdfV0sIm9wZXJhbmQiOlt7InR5cGUiOiJQcm9wZXJ0eSIsImxvY2FsSWQiOiIyNjgiLCJsb2NhdG9yIjoiOTozNS05OjU1IiwicGF0aCI6ImdpdmVuIiwiYW5ub3RhdGlvbiI6W10sInJlc3VsdFR5cGVTcGVjaWZpZXIiOnsidHlwZSI6Ikxpc3RUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI3MSIsImFubm90YXRpb24iOltdLCJlbGVtZW50VHlwZSI6eyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI3MiIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1zdHJpbmciLCJhbm5vdGF0aW9uIjpbXX19LCJzb3VyY2UiOnsidHlwZSI6IkluZGV4ZXIiLCJsb2NhbElkIjoiMjU3IiwibG9jYXRvciI6Ijk6MzUtOTo0OSIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9SHVtYW5OYW1lIiwiYW5ub3RhdGlvbiI6W10sInNpZ25hdHVyZSI6W3sidHlwZSI6Ikxpc3RUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI2NSIsImFubm90YXRpb24iOltdLCJlbGVtZW50VHlwZSI6eyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjI2NiIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1IdW1hbk5hbWUiLCJhbm5vdGF0aW9uIjpbXX19LHsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyNjciLCJuYW1lIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1JbnRlZ2VyIiwiYW5ub3RhdGlvbiI6W119XSwib3BlcmFuZCI6W3sidHlwZSI6IlByb3BlcnR5IiwibG9jYWxJZCI6IjI1OSIsImxvY2F0b3IiOiI5OjM1LTk6NDYiLCJwYXRoIjoibmFtZSIsImFubm90YXRpb24iOltdLCJyZXN1bHRUeXBlU3BlY2lmaWVyIjp7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyNjIiLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIyNjMiLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9SHVtYW5OYW1lIiwiYW5ub3RhdGlvbiI6W119fSwic291cmNlIjp7InR5cGUiOiJFeHByZXNzaW9uUmVmIiwibG9jYWxJZCI6IjI1OCIsImxvY2F0b3IiOiI5OjM1LTk6NDEiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfVBhdGllbnQiLCJuYW1lIjoiUGF0aWVudCIsImFubm90YXRpb24iOltdfX0seyJ0eXBlIjoiTGl0ZXJhbCIsImxvY2FsSWQiOiIyNjQiLCJsb2NhdG9yIjoiOTo0OCIsInJlc3VsdFR5cGVOYW1lIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1JbnRlZ2VyIiwidmFsdWVUeXBlIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1JbnRlZ2VyIiwidmFsdWUiOiIwIiwiYW5ub3RhdGlvbiI6W119XX19LHsidHlwZSI6IkxpdGVyYWwiLCJsb2NhbElkIjoiMjczIiwibG9jYXRvciI6Ijk6NTciLCJyZXN1bHRUeXBlTmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsInZhbHVlVHlwZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsInZhbHVlIjoiMSIsImFubm90YXRpb24iOltdfV19XX0sInN0YXJ0SW5kZXgiOnsidHlwZSI6IkxpdGVyYWwiLCJsb2NhbElkIjoiMjc3IiwibG9jYXRvciI6Ijk6NjEiLCJyZXN1bHRUeXBlTmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsInZhbHVlVHlwZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9SW50ZWdlciIsInZhbHVlIjoiMCIsImFubm90YXRpb24iOltdfSwibGVuZ3RoIjp7InR5cGUiOiJMaXRlcmFsIiwibG9jYWxJZCI6IjI3OCIsImxvY2F0b3IiOiI5OjY0IiwicmVzdWx0VHlwZU5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUludGVnZXIiLCJ2YWx1ZVR5cGUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUludGVnZXIiLCJ2YWx1ZSI6IjEiLCJhbm5vdGF0aW9uIjpbXX19fSx7ImxvY2FsSWQiOiIyOTQiLCJsb2NhdG9yIjoiMTA6MS0xMDozOSIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9ZGF0ZSIsIm5hbWUiOiJEYXRlT2ZCaXJ0aCIsImNvbnRleHQiOiJQYXRpZW50IiwiYWNjZXNzTGV2ZWwiOiJQdWJsaWMiLCJhbm5vdGF0aW9uIjpbeyJ0eXBlIjoiQW5ub3RhdGlvbiIsInQiOltdLCJzIjp7InIiOiIyOTQiLCJzIjpbeyJ2YWx1ZSI6WyIiLCJkZWZpbmUgIiwiXCJEYXRlT2ZCaXJ0aFwiIiwiOiAiXX0seyJyIjoiMjk2IiwicyI6W3siciI6IjI5NSIsInMiOlt7InZhbHVlIjpbIlBhdGllbnQiXX1dfSx7InZhbHVlIjpbIi4iXX0seyJyIjoiMjk2IiwicyI6W3sidmFsdWUiOlsiYmlydGhEYXRlIl19XX1dfV19fV0sImV4cHJlc3Npb24iOnsidHlwZSI6IlByb3BlcnR5IiwibG9jYWxJZCI6IjI5NiIsImxvY2F0b3IiOiIxMDoyMy0xMDozOSIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9ZGF0ZSIsInBhdGgiOiJiaXJ0aERhdGUiLCJhbm5vdGF0aW9uIjpbXSwic291cmNlIjp7InR5cGUiOiJFeHByZXNzaW9uUmVmIiwibG9jYWxJZCI6IjI5NSIsImxvY2F0b3IiOiIxMDoyMy0xMDoyOSIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9UGF0aWVudCIsIm5hbWUiOiJQYXRpZW50IiwiYW5ub3RhdGlvbiI6W119fX0seyJsb2NhbElkIjoiMjk5IiwibG9jYXRvciI6IjExOjEtMTE6MzEiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfUFkbWluaXN0cmF0aXZlR2VuZGVyIiwibmFtZSI6IkdlbmRlciIsImNvbnRleHQiOiJQYXRpZW50IiwiYWNjZXNzTGV2ZWwiOiJQdWJsaWMiLCJhbm5vdGF0aW9uIjpbeyJ0eXBlIjoiQW5ub3RhdGlvbiIsInQiOltdLCJzIjp7InIiOiIyOTkiLCJzIjpbeyJ2YWx1ZSI6WyIiLCJkZWZpbmUgIiwiXCJHZW5kZXJcIiIsIjogIl19LHsiciI6IjMwMSIsInMiOlt7InIiOiIzMDAiLCJzIjpbeyJ2YWx1ZSI6WyJQYXRpZW50Il19XX0seyJ2YWx1ZSI6WyIuIl19LHsiciI6IjMwMSIsInMiOlt7InZhbHVlIjpbImdlbmRlciJdfV19XX1dfX1dLCJleHByZXNzaW9uIjp7InR5cGUiOiJQcm9wZXJ0eSIsImxvY2FsSWQiOiIzMDEiLCJsb2NhdG9yIjoiMTE6MTgtMTE6MzEiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfUFkbWluaXN0cmF0aXZlR2VuZGVyIiwicGF0aCI6ImdlbmRlciIsImFubm90YXRpb24iOltdLCJzb3VyY2UiOnsidHlwZSI6IkV4cHJlc3Npb25SZWYiLCJsb2NhbElkIjoiMzAwIiwibG9jYXRvciI6IjExOjE4LTExOjI0IiwicmVzdWx0VHlwZU5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1QYXRpZW50IiwibmFtZSI6IlBhdGllbnQiLCJhbm5vdGF0aW9uIjpbXX19fSx7ImxvY2FsSWQiOiIzMDQiLCJsb2NhdG9yIjoiMTI6MS0xMjo3NyIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9QWRkcmVzcyIsIm5hbWUiOiJIb21lQWRkcmVzcyIsImNvbnRleHQiOiJQYXRpZW50IiwiYWNjZXNzTGV2ZWwiOiJQdWJsaWMiLCJhbm5vdGF0aW9uIjpbeyJ0eXBlIjoiQW5ub3RhdGlvbiIsInQiOltdLCJzIjp7InIiOiIzMDQiLCJzIjpbeyJ2YWx1ZSI6WyIiLCJkZWZpbmUgIiwiXCJIb21lQWRkcmVzc1wiIiwiOiAiXX0seyJyIjoiMzA1IiwicyI6W3sidmFsdWUiOlsic2luZ2xldG9uIGZyb20gIl19LHsiciI6IjMyMyIsInMiOlt7InZhbHVlIjpbIigiXX0seyJyIjoiMzIzIiwicyI6W3sicyI6W3siciI6IjMwNiIsInMiOlt7InIiOiIzMDgiLCJzIjpbeyJzIjpbeyJ2YWx1ZSI6WyJQYXRpZW50IiwiLiIsImFkZHJlc3MiXX1dfV19LHsidmFsdWUiOlsiICIsIkEiXX1dfV19LHsidmFsdWUiOlsiICJdfSx7InIiOiIzMTQiLCJzIjpbeyJ2YWx1ZSI6WyJ3aGVyZSAiXX0seyJyIjoiMzE0IiwicyI6W3siciI6IjMxNiIsInMiOlt7InIiOiIzMTUiLCJzIjpbeyJ2YWx1ZSI6WyJBIl19XX0seyJ2YWx1ZSI6WyIuIl19LHsiciI6IjMxNiIsInMiOlt7InZhbHVlIjpbInVzZSJdfV19XX0seyJ2YWx1ZSI6WyIgIiwiPSIsIiAiXX0seyJyIjoiMzE3IiwicyI6W3sidmFsdWUiOlsiJ2hvbWUnIl19XX1dfV19XX0seyJ2YWx1ZSI6WyIpIl19XX1dfV19fV0sImV4cHJlc3Npb24iOnsidHlwZSI6IlNpbmdsZXRvbkZyb20iLCJsb2NhbElkIjoiMzA1IiwibG9jYXRvciI6IjEyOjIzLTEyOjc3IiwicmVzdWx0VHlwZU5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1BZGRyZXNzIiwiYW5ub3RhdGlvbiI6W10sInNpZ25hdHVyZSI6W3sidHlwZSI6Ikxpc3RUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjMyOCIsImFubm90YXRpb24iOltdLCJlbGVtZW50VHlwZSI6eyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjMyOSIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1BZGRyZXNzIiwiYW5ub3RhdGlvbiI6W119fV0sIm9wZXJhbmQiOnsidHlwZSI6IlF1ZXJ5IiwibG9jYWxJZCI6IjMyMyIsImxvY2F0b3IiOiIxMjozOC0xMjo3NyIsImFubm90YXRpb24iOltdLCJyZXN1bHRUeXBlU3BlY2lmaWVyIjp7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzMjYiLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzMjciLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9QWRkcmVzcyIsImFubm90YXRpb24iOltdfX0sInNvdXJjZSI6W3sibG9jYWxJZCI6IjMwNiIsImxvY2F0b3IiOiIxMjozOS0xMjo1NSIsImFsaWFzIjoiQSIsImFubm90YXRpb24iOltdLCJyZXN1bHRUeXBlU3BlY2lmaWVyIjp7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzMTEiLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzMTIiLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9QWRkcmVzcyIsImFubm90YXRpb24iOltdfX0sImV4cHJlc3Npb24iOnsidHlwZSI6IlByb3BlcnR5IiwibG9jYWxJZCI6IjMwOCIsImxvY2F0b3IiOiIxMjozOS0xMjo1MyIsInBhdGgiOiJhZGRyZXNzIiwiYW5ub3RhdGlvbiI6W10sInJlc3VsdFR5cGVTcGVjaWZpZXIiOnsidHlwZSI6Ikxpc3RUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjMwOSIsImFubm90YXRpb24iOltdLCJlbGVtZW50VHlwZSI6eyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjMxMCIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1BZGRyZXNzIiwiYW5ub3RhdGlvbiI6W119fSwic291cmNlIjp7InR5cGUiOiJFeHByZXNzaW9uUmVmIiwibG9jYWxJZCI6IjMwNyIsIm5hbWUiOiJQYXRpZW50IiwiYW5ub3RhdGlvbiI6W119fX1dLCJsZXQiOltdLCJyZWxhdGlvbnNoaXAiOltdLCJ3aGVyZSI6eyJ0eXBlIjoiRXF1YWwiLCJsb2NhbElkIjoiMzE0IiwibG9jYXRvciI6IjEyOjU3LTEyOjc2IiwicmVzdWx0VHlwZU5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUJvb2xlYW4iLCJhbm5vdGF0aW9uIjpbXSwic2lnbmF0dXJlIjpbeyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjMyMSIsIm5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfVN0cmluZyIsImFubm90YXRpb24iOltdfSx7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMzIyIiwibmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9U3RyaW5nIiwiYW5ub3RhdGlvbiI6W119XSwib3BlcmFuZCI6W3sidHlwZSI6IkZ1bmN0aW9uUmVmIiwibG9jYWxJZCI6IjMxOSIsIm5hbWUiOiJUb1N0cmluZyIsImxpYnJhcnlOYW1lIjoiRkhJUkhlbHBlcnMiLCJhbm5vdGF0aW9uIjpbXSwic2lnbmF0dXJlIjpbeyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjMyMCIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1BZGRyZXNzVXNlIiwiYW5ub3RhdGlvbiI6W119XSwib3BlcmFuZCI6W3sidHlwZSI6IlByb3BlcnR5IiwibG9jYWxJZCI6IjMxNiIsImxvY2F0b3IiOiIxMjo2My0xMjo2NyIsInJlc3VsdFR5cGVOYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9QWRkcmVzc1VzZSIsInBhdGgiOiJ1c2UiLCJzY29wZSI6IkEiLCJhbm5vdGF0aW9uIjpbXX1dfSx7InR5cGUiOiJMaXRlcmFsIiwibG9jYWxJZCI6IjMxNyIsImxvY2F0b3IiOiIxMjo3MS0xMjo3NiIsInJlc3VsdFR5cGVOYW1lIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1TdHJpbmciLCJ2YWx1ZVR5cGUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfVN0cmluZyIsInZhbHVlIjoiaG9tZSIsImFubm90YXRpb24iOltdfV19fX19LHsibG9jYWxJZCI6IjMzMiIsImxvY2F0b3IiOiIxMzoxLTEzOjc1IiwicmVzdWx0VHlwZU5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1Db250YWN0UG9pbnQiLCJuYW1lIjoiUGhvbmUiLCJjb250ZXh0IjoiUGF0aWVudCIsImFjY2Vzc0xldmVsIjoiUHVibGljIiwiYW5ub3RhdGlvbiI6W3sidHlwZSI6IkFubm90YXRpb24iLCJ0IjpbXSwicyI6eyJyIjoiMzMyIiwicyI6W3sidmFsdWUiOlsiIiwiZGVmaW5lICIsIlwiUGhvbmVcIiIsIjogIl19LHsiciI6IjMzMyIsInMiOlt7InZhbHVlIjpbInNpbmdsZXRvbiBmcm9tICJdfSx7InIiOiIzNTEiLCJzIjpbeyJ2YWx1ZSI6WyIoIl19LHsiciI6IjM1MSIsInMiOlt7InMiOlt7InIiOiIzMzQiLCJzIjpbeyJyIjoiMzM2IiwicyI6W3sicyI6W3sidmFsdWUiOlsiUGF0aWVudCIsIi4iLCJ0ZWxlY29tIl19XX1dfSx7InZhbHVlIjpbIiAiLCJUIl19XX1dfSx7InZhbHVlIjpbIiAiXX0seyJyIjoiMzQyIiwicyI6W3sidmFsdWUiOlsid2hlcmUgIl19LHsiciI6IjM0MiIsInMiOlt7InIiOiIzNDQiLCJzIjpbeyJyIjoiMzQzIiwicyI6W3sidmFsdWUiOlsiVCJdfV19LHsidmFsdWUiOlsiLiJdfSx7InIiOiIzNDQiLCJzIjpbeyJ2YWx1ZSI6WyJzeXN0ZW0iXX1dfV19LHsidmFsdWUiOlsiICIsIj0iLCIgIl19LHsiciI6IjM0NSIsInMiOlt7InZhbHVlIjpbIidwaG9uZSciXX1dfV19XX1dfSx7InZhbHVlIjpbIikiXX1dfV19XX19XSwiZXhwcmVzc2lvbiI6eyJ0eXBlIjoiU2luZ2xldG9uRnJvbSIsImxvY2FsSWQiOiIzMzMiLCJsb2NhdG9yIjoiMTM6MTctMTM6NzUiLCJyZXN1bHRUeXBlTmFtZSI6IntodHRwOi8vaGw3Lm9yZy9maGlyfUNvbnRhY3RQb2ludCIsImFubm90YXRpb24iOltdLCJzaWduYXR1cmUiOlt7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzNTYiLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzNTciLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9Q29udGFjdFBvaW50IiwiYW5ub3RhdGlvbiI6W119fV0sIm9wZXJhbmQiOnsidHlwZSI6IlF1ZXJ5IiwibG9jYWxJZCI6IjM1MSIsImxvY2F0b3IiOiIxMzozMi0xMzo3NSIsImFubm90YXRpb24iOltdLCJyZXN1bHRUeXBlU3BlY2lmaWVyIjp7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzNTQiLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzNTUiLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9Q29udGFjdFBvaW50IiwiYW5ub3RhdGlvbiI6W119fSwic291cmNlIjpbeyJsb2NhbElkIjoiMzM0IiwibG9jYXRvciI6IjEzOjMzLTEzOjQ5IiwiYWxpYXMiOiJUIiwiYW5ub3RhdGlvbiI6W10sInJlc3VsdFR5cGVTcGVjaWZpZXIiOnsidHlwZSI6Ikxpc3RUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjMzOSIsImFubm90YXRpb24iOltdLCJlbGVtZW50VHlwZSI6eyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjM0MCIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1Db250YWN0UG9pbnQiLCJhbm5vdGF0aW9uIjpbXX19LCJleHByZXNzaW9uIjp7InR5cGUiOiJQcm9wZXJ0eSIsImxvY2FsSWQiOiIzMzYiLCJsb2NhdG9yIjoiMTM6MzMtMTM6NDciLCJwYXRoIjoidGVsZWNvbSIsImFubm90YXRpb24iOltdLCJyZXN1bHRUeXBlU3BlY2lmaWVyIjp7InR5cGUiOiJMaXN0VHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzMzciLCJhbm5vdGF0aW9uIjpbXSwiZWxlbWVudFR5cGUiOnsidHlwZSI6Ik5hbWVkVHlwZVNwZWNpZmllciIsImxvY2FsSWQiOiIzMzgiLCJuYW1lIjoie2h0dHA6Ly9obDcub3JnL2ZoaXJ9Q29udGFjdFBvaW50IiwiYW5ub3RhdGlvbiI6W119fSwic291cmNlIjp7InR5cGUiOiJFeHByZXNzaW9uUmVmIiwibG9jYWxJZCI6IjMzNSIsIm5hbWUiOiJQYXRpZW50IiwiYW5ub3RhdGlvbiI6W119fX1dLCJsZXQiOltdLCJyZWxhdGlvbnNoaXAiOltdLCJ3aGVyZSI6eyJ0eXBlIjoiRXF1YWwiLCJsb2NhbElkIjoiMzQyIiwibG9jYXRvciI6IjEzOjUxLTEzOjc0IiwicmVzdWx0VHlwZU5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfUJvb2xlYW4iLCJhbm5vdGF0aW9uIjpbXSwic2lnbmF0dXJlIjpbeyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjM0OSIsIm5hbWUiOiJ7dXJuOmhsNy1vcmc6ZWxtLXR5cGVzOnIxfVN0cmluZyIsImFubm90YXRpb24iOltdfSx7InR5cGUiOiJOYW1lZFR5cGVTcGVjaWZpZXIiLCJsb2NhbElkIjoiMzUwIiwibmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9U3RyaW5nIiwiYW5ub3RhdGlvbiI6W119XSwib3BlcmFuZCI6W3sidHlwZSI6IkZ1bmN0aW9uUmVmIiwibG9jYWxJZCI6IjM0NyIsIm5hbWUiOiJUb1N0cmluZyIsImxpYnJhcnlOYW1lIjoiRkhJUkhlbHBlcnMiLCJhbm5vdGF0aW9uIjpbXSwic2lnbmF0dXJlIjpbeyJ0eXBlIjoiTmFtZWRUeXBlU3BlY2lmaWVyIiwibG9jYWxJZCI6IjM0OCIsIm5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1Db250YWN0UG9pbnRTeXN0ZW0iLCJhbm5vdGF0aW9uIjpbXX1dLCJvcGVyYW5kIjpbeyJ0eXBlIjoiUHJvcGVydHkiLCJsb2NhbElkIjoiMzQ0IiwibG9jYXRvciI6IjEzOjU3LTEzOjY0IiwicmVzdWx0VHlwZU5hbWUiOiJ7aHR0cDovL2hsNy5vcmcvZmhpcn1Db250YWN0UG9pbnRTeXN0ZW0iLCJwYXRoIjoic3lzdGVtIiwic2NvcGUiOiJUIiwiYW5ub3RhdGlvbiI6W119XX0seyJ0eXBlIjoiTGl0ZXJhbCIsImxvY2FsSWQiOiIzNDUiLCJsb2NhdG9yIjoiMTM6NjgtMTM6NzQiLCJyZXN1bHRUeXBlTmFtZSI6Int1cm46aGw3LW9yZzplbG0tdHlwZXM6cjF9U3RyaW5nIiwidmFsdWVUeXBlIjoie3VybjpobDctb3JnOmVsbS10eXBlczpyMX1TdHJpbmciLCJ2YWx1ZSI6InBob25lIiwiYW5ub3RhdGlvbiI6W119XX19fX1dfX19"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "http://localhost:8081/fhir/ValueSet/administrative-gender",
+            "resource": {
+              "resourceType": "ValueSet",
+              "id": "administrative-gender",
+              "meta": {
+                "versionId": "1",
+                "lastUpdated": "2026-12-05T17:22:02.611+11:00",
+                "profile": [
+                  "http://hl7.org/fhir/StructureDefinition/shareablevalueset"
+                ]
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+                  "valueCode": "pa"
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
+                  "valueCode": "normative"
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+                  "valueInteger": 5
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
+                  "valueCode": "4.0.0"
+                }
+              ],
+              "url": "http://hl7.org/fhir/ValueSet/administrative-gender",
+              "identifier": [
+                {
+                  "system": "urn:ietf:rfc:3986",
+                  "value": "urn:oid:2.16.840.1.113883.4.642.3.1"
+                }
+              ],
+              "version": "4.0.1",
+              "name": "AdministrativeGender",
+              "title": "AdministrativeGender",
+              "status": "active",
+              "experimental": false,
+              "date": "2019-11-01T09:29:23+11:00",
+              "publisher": "HL7 (FHIR Project)",
+              "contact": [
+                {
+                  "telecom": [
+                    {
+                      "system": "url",
+                      "value": "http://hl7.org/fhir"
+                    },
+                    {
+                      "system": "email",
+                      "value": "fhir@lists.hl7.org"
+                    }
+                  ]
+                }
+              ],
+              "description": "The gender of a person used for administrative purposes.",
+              "immutable": true,
+              "compose": {
+                "include": [
+                  {
+                    "system": "http://hl7.org/fhir/administrative-gender"
+                  }
+                ]
+              },
+              "expansion": {
+                "identifier": "c2e05ff6-caaa-4f21-aec2-ef1615d8f898",
+                "timestamp": "2026-12-05T06:22:02+00:00",
+                "offset": 0,
+                "parameter": [
+                  {
+                    "name": "offset",
+                    "valueInteger": 0
+                  },
+                  {
+                    "name": "count",
+                    "valueInteger": 1000
+                  }
+                ],
+                "contains": [
+                  {
+                    "system": "http://hl7.org/fhir/administrative-gender",
+                    "code": "male",
+                    "display": "Male"
+                  },
+                  {
+                    "system": "http://hl7.org/fhir/administrative-gender",
+                    "code": "female",
+                    "display": "Female"
+                  },
+                  {
+                    "system": "http://hl7.org/fhir/administrative-gender",
+                    "code": "other",
+                    "display": "Other"
+                  },
+                  {
+                    "system": "http://hl7.org/fhir/administrative-gender",
+                    "code": "unknown",
+                    "display": "Unknown"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "fullUrl": "http://localhost:8081/fhir/QuestionnaireResponse/home-o2-std-questionnaire-pat015",
+            "resource": {
+              "resourceType": "QuestionnaireResponse",
+              "id": "home-o2-std-questionnaire-pat015",
+              "meta": {
+                "profile": [
+                  "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/dtr-questionnaireresponse"
+                ]
+              },
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/qr-coverage",
+                  "valueReference": {
+                    "reference": "Coverage/coverage-1"
+                  }
+                },
+                {
+                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/intendedUse",
+                  "valueCodeableConcept": {
+                    "coding": [
+                      {
+                        "system": "http://hl7.org/fhir/us/davinci-crd/CodeSystem/coverage-information-codes",
+                        "code": "withorder",
+                        "display": "Include with order"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "questionnaire": "http://example.org/fhir/Questionnaire/home-o2-std-questionnaire",
+              "status": "in-progress",
+              "subject": {
+                "reference": "Patient/example"
+              },
+              "authored": "2026-12-05T06:22:02+00:00",
+              "item": [
+                {
+                  "linkId": "1",
+                  "item": [
+                    {
+                      "linkId": "1.demographics",
+                      "item": [
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-author",
+                              "valueReference": {
+                                "reference": "http://cqframework.org/fhir/Device/clinical-quality-language"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.1",
+                          "answer": [
+                            {
+                              "extension": [
+                                {
+                                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/information-origin",
+                                  "extension": [
+                                    {
+                                      "url": "source",
+                                      "valueCode": "auto-server"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "valueString": "William"
+                            }
+                          ]
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-author",
+                              "valueReference": {
+                                "reference": "http://cqframework.org/fhir/Device/clinical-quality-language"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.2",
+                          "answer": [
+                            {
+                              "extension": [
+                                {
+                                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/information-origin",
+                                  "extension": [
+                                    {
+                                      "url": "source",
+                                      "valueCode": "auto-server"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "valueString": "H"
+                            }
+                          ]
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-author",
+                              "valueReference": {
+                                "reference": "http://cqframework.org/fhir/Device/clinical-quality-language"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.3",
+                          "answer": [
+                            {
+                              "extension": [
+                                {
+                                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/information-origin",
+                                  "extension": [
+                                    {
+                                      "url": "source",
+                                      "valueCode": "auto-server"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "valueString": "Oster"
+                            }
+                          ]
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-author",
+                              "valueReference": {
+                                "reference": "http://cqframework.org/fhir/Device/clinical-quality-language"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.4",
+                          "answer": [
+                            {
+                              "extension": [
+                                {
+                                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/information-origin",
+                                  "extension": [
+                                    {
+                                      "url": "source",
+                                      "valueCode": "auto-server"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "valueDate": "2015-02-23"
+                            }
+                          ]
+                        },
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-author",
+                              "valueReference": {
+                                "reference": "http://cqframework.org/fhir/Device/clinical-quality-language"
+                              }
+                            }
+                          ],
+                          "linkId": "1.demographics.PBI.5",
+                          "answer": [
+                            {
+                              "extension": [
+                                {
+                                  "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/information-origin",
+                                  "extension": [
+                                    {
+                                      "url": "source",
+                                      "valueCode": "auto-server"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "valueString": "male"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "linkId": "1.5"
+                    },
+                    {
+                      "linkId": "1.6"
+                    }
+                  ]
+                },
+                {
+                  "linkId": "2",
+                  "item": [
+                    {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-author",
+                          "valueReference": {
+                            "reference": "http://cqframework.org/fhir/Device/clinical-quality-language"
+                          }
+                        }
+                      ],
+                      "linkId": "2.1",
+                      "answer": [
+                        {
+                          "extension": [
+                            {
+                              "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/information-origin",
+                              "extension": [
+                                {
+                                  "url": "source",
+                                  "valueCode": "auto-server"
+                                }
+                              ]
+                            }
+                          ],
+                          "valueDate": "2026-12-12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

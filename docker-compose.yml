@@ -1,0 +1,91 @@
+# PA Navigator local stack. Profiles:
+#   (default)  postgres + ehr          -> dev-lite (Navigator runs on the host via uv; payer stub on the host)
+#   payer      + br-payer              -> dev-full
+#   auth       + keycloak              -> console login (Phase 4)
+#   chaos      + toxiproxy             -> fault injection between Navigator and the payer (Phase 5)
+name: pa-navigator
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: navigator
+      POSTGRES_PASSWORD: navigator
+      POSTGRES_DB: navigator
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data, ./infra/postgres/init:/docker-entrypoint-initdb.d:ro]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U navigator"]
+      interval: 3s
+      retries: 20
+    mem_limit: 384m
+
+  ehr:
+    # Clinic EHR. Navigator only ever READS from it (subscriptions push hints to our webhook).
+    image: hapiproject/hapi:v9.0.0-1
+    ports: ["8080:8080"]
+    environment:
+      # Non-heap capped too (see br-payer): uncapped, the JVM outgrew its container and was OOM-killed.
+      # Metaspace needs room for the FHIR validator ($validate): at 200m it failed with OOM: Metaspace.
+      JAVA_TOOL_OPTIONS: >-
+        -Xmx650m -XX:+UseSerialGC -XX:MaxMetaspaceSize=384m -XX:ReservedCodeCacheSize=64m
+        -XX:TieredStopAtLevel=1 -XX:MaxDirectMemorySize=32m -Xss384k
+      MALLOC_ARENA_MAX: "2"   # glibc malloc arenas are native memory outside every JVM cap
+      hapi.fhir.fhir_version: R4
+      hapi.fhir.subscription.resthook_enabled: "true"
+      hapi.fhir.allow_multiple_delete: "true"
+      hapi.fhir.reuse_cached_search_results_millis: "0"
+      spring.jpa.properties.hibernate.search.enabled: "false"
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    mem_limit: 1400m
+    healthcheck: {disable: true}  # distroless image: no shell or wget; scripts poll /fhir/metadata
+
+  br-payer:
+    profiles: ["payer"]
+    # HL7 Da Vinci Burden Reduction payer RI (CRD 2.2.1 / DTR 2.2.0 / PAS 2.2.1), pinned by digest.
+    image: hlseven/davinci-br-payer@sha256:6074aebc39929a00cf93c1efa28c227eb46aab2418afa208eb293133cb150d8c
+    ports: ["8081:8081"]
+    environment:
+      # Heap plus capped non-heap must fit the container: with only -Xmx1g it was OOM-killed at 1.6 GB after
+      # ~27 golden cases (Phase 5). Metaspace, code cache, thread stacks and direct memory are bounded here.
+      JAVA_TOOL_OPTIONS: >-
+        -Xmx680m -XX:+UseSerialGC -XX:MaxMetaspaceSize=320m -XX:ReservedCodeCacheSize=64m
+        -XX:TieredStopAtLevel=1 -XX:MaxDirectMemorySize=32m -Xss384k
+      MALLOC_ARENA_MAX: "2"   # still OOM-killed with heap + metaspace capped: native allocator arenas
+      PAS_PENDED_RESOLUTION_DELAY_SECONDS: "120"
+    mem_limit: 1600m
+
+  cql-sidecar:
+    profiles: ["cql"]
+    build: ./infra/cql-sidecar
+    # Published on loopback only, for the worker running on the host. In a deployed setup the worker
+    # and sidecar share an internal network and the sidecar has no route anywhere else.
+    ports: ["127.0.0.1:8090:8090"]
+    read_only: true
+    mem_limit: 256m
+
+  keycloak:
+    profiles: ["auth"]
+    # Identity for people (reviewers, admins, auditors). Dev mode with an imported realm; data is in
+    # memory, so a restart re-imports infra/keycloak/pa-navigator-realm.json from scratch.
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm", "--http-port=8180", "--hostname=http://localhost:8180"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=160m"
+    ports: ["127.0.0.1:8180:8180"]
+    volumes: ["./infra/keycloak/pa-navigator-realm.json:/opt/keycloak/data/import/pa-navigator-realm.json:ro"]
+    mem_limit: 512m
+
+  toxiproxy:
+    profiles: ["chaos"]
+    # Fault injection (scripts/chaos.py): the payer is reached through 127.0.0.1:18081 during chaos runs,
+    # and the script cuts, delays or holds that traffic on cue. API on 127.0.0.1:8474.
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    ports: ["127.0.0.1:8474:8474", "127.0.0.1:18081:18081"]
+    mem_limit: 64m
+
+volumes:
+  pgdata:

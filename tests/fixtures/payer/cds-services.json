@@ -1,0 +1,226 @@
+{
+  "services": [
+    {
+      "extension": {
+        "davinci-crd.version": [
+          "2.2"
+        ],
+        "davinci-crd.configuration-options": [
+          {
+            "code": "coverage-info",
+            "type": "boolean",
+            "name": "Coverage Information",
+            "description": "Return coverage-information system actions.",
+            "default": true
+          },
+          {
+            "code": "max-cards",
+            "type": "integer",
+            "name": "Maximum cards",
+            "description": "Maximum number of cards to return.",
+            "default": 10
+          }
+        ]
+      },
+      "hook": "appointment-book",
+      "title": "CRD Appointment Book Hook",
+      "description": "Indicates coverage requirements when booking appointments for future services",
+      "id": "appointment-book-crd",
+      "prefetch": {
+        "patient": "Patient/{{context.patientId}}",
+        "coverage": "Coverage?patient\u003d{{context.patientId}}\u0026status\u003dactive",
+        "encounter": "Encounter/{{context.encounterId}}",
+        "practitioner": "{{context.userId}}",
+        "practitionerRoles": "PractitionerRole?practitioner\u003d{{context.userId}}",
+        "procedures": "Procedure?patient\u003d{{context.patientId}}\u0026status\u003dcompleted",
+        "serviceRequests": "ServiceRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,completed",
+        "questionnaireResponses": "QuestionnaireResponse?patient\u003d{{context.patientId}}\u0026status\u003dcompleted"
+      }
+    },
+    {
+      "extension": {
+        "davinci-crd.version": [
+          "2.2"
+        ],
+        "davinci-crd.configuration-options": [
+          {
+            "code": "coverage-info",
+            "type": "boolean",
+            "name": "Coverage Information",
+            "description": "Return coverage-information system actions.",
+            "default": true
+          },
+          {
+            "code": "max-cards",
+            "type": "integer",
+            "name": "Maximum cards",
+            "description": "Maximum number of cards to return.",
+            "default": 10
+          }
+        ]
+      },
+      "hook": "encounter-discharge",
+      "title": "CRD Encounter Discharge Hook",
+      "description": "Coverage requirements and care transition guidance at discharge",
+      "id": "encounter-discharge-crd",
+      "prefetch": {
+        "patient": "Patient/{{context.patientId}}",
+        "coverage": "Coverage?patient\u003d{{context.patientId}}\u0026status\u003dactive",
+        "encounter": "Encounter/{{context.encounterId}}",
+        "user": "{{context.userId}}",
+        "practitionerRoles": "PractitionerRole?practitioner\u003d{{context.userId}}",
+        "conditions": "Condition?patient\u003d{{context.patientId}}\u0026encounter\u003d{{context.encounterId}}",
+        "procedures": "Procedure?patient\u003d{{context.patientId}}\u0026encounter\u003d{{context.encounterId}}",
+        "questionnaireResponses": "QuestionnaireResponse?patient\u003d{{context.patientId}}\u0026status\u003dcompleted"
+      }
+    },
+    {
+      "extension": {
+        "davinci-crd.version": [
+          "2.2"
+        ],
+        "davinci-crd.configuration-options": [
+          {
+            "code": "coverage-info",
+            "type": "boolean",
+            "name": "Coverage Information",
+            "description": "Return coverage-information system actions.",
+            "default": true
+          },
+          {
+            "code": "max-cards",
+            "type": "integer",
+            "name": "Maximum cards",
+            "description": "Maximum number of cards to return.",
+            "default": 10
+          }
+        ]
+      },
+      "hook": "encounter-start",
+      "title": "CRD Encounter Start Hook",
+      "description": "Coverage guidance when an encounter begins",
+      "id": "encounter-start-crd",
+      "prefetch": {
+        "patient": "Patient/{{context.patientId}}",
+        "coverage": "Coverage?patient\u003d{{context.patientId}}\u0026status\u003dactive",
+        "encounter": "Encounter/{{context.encounterId}}",
+        "user": "{{context.userId}}",
+        "practitionerRoles": "PractitionerRole?practitioner\u003d{{context.userId}}",
+        "conditions": "Condition?patient\u003d{{context.patientId}}\u0026clinical-status\u003dactive",
+        "questionnaireResponses": "QuestionnaireResponse?patient\u003d{{context.patientId}}\u0026status\u003dcompleted"
+      }
+    },
+    {
+      "extension": {
+        "davinci-crd.version": [
+          "2.2"
+        ],
+        "davinci-crd.configuration-options": [
+          {
+            "code": "coverage-info",
+            "type": "boolean",
+            "name": "Coverage Information",
+            "description": "Return coverage-information system actions.",
+            "default": true
+          },
+          {
+            "code": "max-cards",
+            "type": "integer",
+            "name": "Maximum cards",
+            "description": "Maximum number of cards to return.",
+            "default": 10
+          }
+        ]
+      },
+      "hook": "order-dispatch",
+      "title": "CRD Order Dispatch Hook",
+      "description": "Coverage guidance when dispatching orders to a performer",
+      "id": "order-dispatch-crd",
+      "prefetch": {
+        "patient": "Patient/{{context.patientId}}",
+        "coverage": "Coverage?patient\u003d{{context.patientId}}\u0026status\u003dactive",
+        "encounter": "Encounter/{{context.encounterId}}",
+        "deviceHistory": "DeviceRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,on-hold,completed",
+        "medicationHistory": "MedicationRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,completed",
+        "serviceHistory": "ServiceRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,completed",
+        "questionnaireResponses": "QuestionnaireResponse?patient\u003d{{context.patientId}}\u0026status\u003dcompleted"
+      }
+    },
+    {
+      "extension": {
+        "davinci-crd.version": [
+          "2.2"
+        ],
+        "davinci-crd.configuration-options": [
+          {
+            "code": "coverage-info",
+            "type": "boolean",
+            "name": "Coverage Information",
+            "description": "Return coverage-information system actions.",
+            "default": true
+          },
+          {
+            "code": "max-cards",
+            "type": "integer",
+            "name": "Maximum cards",
+            "description": "Maximum number of cards to return.",
+            "default": 10
+          }
+        ]
+      },
+      "hook": "order-select",
+      "title": "CRD Order Select Hook",
+      "description": "Indicates coverage requirements associated with draft orders, including expectations for prior authorization, recommended therapy alternatives, etc.",
+      "id": "order-select-crd",
+      "prefetch": {
+        "patient": "Patient/{{context.patientId}}",
+        "coverage": "Coverage?patient\u003d{{context.patientId}}\u0026status\u003dactive",
+        "encounter": "Encounter/{{context.encounterId}}",
+        "practitionerRoles": "PractitionerRole?practitioner\u003d{{context.userId}}",
+        "practitioner": "{{context.userId}}",
+        "deviceHistory": "DeviceRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,on-hold,completed",
+        "medicationHistory": "MedicationRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,completed",
+        "serviceHistory": "ServiceRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,completed",
+        "questionnaireResponses": "QuestionnaireResponse?patient\u003d{{context.patientId}}\u0026status\u003dcompleted"
+      }
+    },
+    {
+      "extension": {
+        "davinci-crd.version": [
+          "2.2"
+        ],
+        "davinci-crd.configuration-options": [
+          {
+            "code": "coverage-info",
+            "type": "boolean",
+            "name": "Coverage Information",
+            "description": "Return coverage-information system actions.",
+            "default": true
+          },
+          {
+            "code": "max-cards",
+            "type": "integer",
+            "name": "Maximum cards",
+            "description": "Maximum number of cards to return.",
+            "default": 10
+          }
+        ]
+      },
+      "hook": "order-sign",
+      "title": "CRD Order Sign Hook",
+      "description": "Guidance related to orders being signed",
+      "id": "order-sign-crd",
+      "prefetch": {
+        "patient": "Patient/{{context.patientId}}",
+        "coverage": "Coverage?patient\u003d{{context.patientId}}\u0026status\u003dactive",
+        "encounter": "Encounter/{{context.encounterId}}",
+        "practitionerRoles": "PractitionerRole?practitioner\u003d{{context.userId}}",
+        "practitioner": "{{context.userId}}",
+        "deviceHistory": "DeviceRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,on-hold,completed",
+        "medicationHistory": "MedicationRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,completed",
+        "serviceHistory": "ServiceRequest?patient\u003d{{context.patientId}}\u0026status\u003dactive,completed",
+        "questionnaireResponses": "QuestionnaireResponse?patient\u003d{{context.patientId}}\u0026status\u003dcompleted"
+      }
+    }
+  ]
+}

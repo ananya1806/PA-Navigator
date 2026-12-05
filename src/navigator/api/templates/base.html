@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PA Navigator{% endblock %} · PA Navigator</title>
+<style>
+  :root { --ink:#1d2228; --muted:#5d6670; --line:#d9dde2; --bg:#f6f7f9; --card:#fff; --accent:#1f5fa8;
+          --ok:#1d7a46; --warn:#9a6200; --bad:#b3261e; --mark:#fff0a8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:24px; padding:10px 24px; background:var(--card); border-bottom:1px solid var(--line); }
+  header .brand { font-weight:650; }
+  header nav a { margin-right:16px; color:var(--accent); text-decoration:none; }
+  header .who { margin-left:auto; color:var(--muted); font-size:14px; }
+  .synthetic { background:#253041; color:#fff; font-size:13px; padding:4px 24px; }
+  main { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
+  h1 { font-size:22px; margin:6px 0 14px; } h2 { font-size:17px; margin:26px 0 10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:13px; color:var(--muted); font-weight:600; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; border:1px solid var(--line); background:#eef1f4; white-space:nowrap; }
+  .b-ok { background:#e3f3ea; border-color:#b7dcc6; color:var(--ok); }
+  .b-warn { background:#fdf1dc; border-color:#efd29f; color:var(--warn); }
+  .b-bad { background:#fbe5e3; border-color:#efbdb8; color:var(--bad); }
+  .b-ai { background:#e8effa; border-color:#bcd0ee; color:var(--accent); }
+  .banner { border-radius:8px; padding:10px 14px; margin-bottom:12px; border:1px solid; }
+  .banner.bad { background:#fbe5e3; border-color:#efbdb8; } .banner.warn { background:#fdf1dc; border-color:#efd29f; }
+  .banner.ok { background:#e3f3ea; border-color:#b7dcc6; }
+  .muted { color:var(--muted); } .mono { font-family: ui-monospace, Menlo, monospace; font-size:13px; }
+  blockquote { margin:4px 0; padding:4px 10px; border-left:3px solid var(--mark); background:#fffbe6; font-size:14px; }
+  mark { background:var(--mark); padding:0 1px; }
+  pre.note { white-space:pre-wrap; font:14px/1.5 ui-monospace, Menlo, monospace; margin:0; }
+  details summary { cursor:pointer; color:var(--accent); }
+  button, .button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.danger { color:var(--bad); }
+  textarea, select, input[type=text] { font:inherit; width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  .ack { display:block; padding:6px 0; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="synthetic">Synthetic data only. Not for use with real patient information.</div>
+<header>
+  <span class="brand">PA Navigator</span>
+  {% if user %}
+  <nav>
+    <a href="/console">Queue</a>
+    <a href="/console/admin">Autonomy</a>
+    {% if 'auditor' in user.roles or 'admin' in user.roles %}<a href="/console/audit">Audit log</a>{% endif %}
+  </nav>
+  <span class="who">{{ user.name or user.username }} · {{ user.roles|join(', ') or 'no role' }} · <a href="/console/logout">Sign out</a></span>
+  {% endif %}
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

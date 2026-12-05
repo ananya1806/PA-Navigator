@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Queue{% endblock %}
+{% block content %}
+<h1>Case queue</h1>
+{% if mode != 'normal' %}
+<div class="banner {{ 'bad' if mode == 'off' else 'warn' }}">Autonomy is <strong>{{ mode }}</strong>.
+  {% if mode == 'off' %}No model calls and no submissions until an admin turns it back on.{% else %}Every answer needs an acknowledgement; nothing closes automatically.{% endif %}</div>
+{% endif %}
+<table>
+  <thead><tr><th>Status</th><th>Service</th><th>Priority</th><th>Order</th><th>Payer decision due</th><th>Updated</th><th></th></tr></thead>
+  <tbody>
+  {% for c in cases %}
+  <tr>
+    <td>{% set cls = {'AWAITING_APPROVAL':'b-warn','ESCALATED':'b-bad','CLOSED_APPROVED':'b-ok','APPROVED':'b-ok','DENIED':'b-bad'}.get(c.status, '') %}
+      <span class="badge {{ cls }}">{{ c.status }}</span></td>
+    <td>{{ c.service_code }}</td>
+    <td>{{ c.priority }}</td>
+    <td class="mono">{{ c.order_ref }}</td>
+    <td>{% if c.decision_due_at %}{{ c.decision_due_at }}
+        {% if c.sla_state == 'breached' %}<span class="badge b-bad">SLA breached</span>{% elif c.sla_state == 'at_risk' %}<span class="badge b-warn">SLA at risk</span>{% endif %}
+        {% else %}<span class="muted">–</span>{% endif %}</td>
+    <td class="muted">{{ c.updated_at }}</td>
+    <td><a href="/console/cases/{{ c.id }}">Open</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">No cases yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

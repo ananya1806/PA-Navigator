@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Autonomy{% endblock %}
+{% block content %}
+<h1>Autonomy mode</h1>
+{% if message %}<div class="banner ok">{{ message }}</div>{% endif %}
+<div class="card">
+  <p>Current mode: <span class="badge {{ 'b-ok' if mode == 'normal' else 'b-bad' if mode == 'off' else 'b-warn' }}">{{ mode }}</span></p>
+  <p class="muted">{{ help[mode] }}</p>
+</div>
+{% if can_set %}
+<form method="post" action="/console/admin/autonomy" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% for m in modes %}
+  <label class="ack"><input type="radio" name="mode" value="{{ m }}" {% if m == mode %}checked{% endif %}> <strong>{{ m }}</strong> <span class="muted">{{ help[m] }}</span></label>
+  {% endfor %}
+  <p><label>Reason (recorded in the audit log)<input type="text" name="reason" required minlength="3"></label></p>
+  <button class="primary">Change mode</button>
+</form>
+{% else %}
+<p class="muted">Only an admin can change the mode.</p>
+{% endif %}
+<h2>Recent changes</h2>
+<table><tbody>
+{% for h in history %}<tr><td class="muted">{{ h.ts.isoformat()[:19] }}</td><td class="mono">{{ h.actor }}</td><td>{{ h.decision }}</td><td>{{ h.details.get('reason', '') }}</td></tr>
+{% else %}<tr><td class="muted">No changes yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

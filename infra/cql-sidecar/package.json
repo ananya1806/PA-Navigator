@@ -1,0 +1,12 @@
+{
+  "name": "pa-navigator-cql-sidecar",
+  "private": true,
+  "description": "Stateless CQL evaluator for payer-supplied DTR logic. No credentials, no outbound network.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "cql-exec-fhir": "^2.1.5",
+    "cql-execution": "^3.2.0"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "cards": [],
+  "systemActions": [
+    {
+      "type": "update",
+      "description": "Add coverage information to DeviceRequest",
+      "resource": {
+        "resourceType": "DeviceRequest",
+        "id": "home-oxygen-therapy-device-request",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/us/davinci-crd/StructureDefinition/ext-coverage-information",
+            "extension": [
+              {
+                "url": "coverage",
+                "valueReference": {
+                  "reference": "Coverage/coverage-1"
+                }
+              },
+              {
+                "url": "covered",
+                "valueCode": "covered"
+              },
+              {
+                "url": "pa-needed",
+                "valueCode": "auth-needed"
+              },
+              {
+                "url": "doc-needed",
+                "valueCode": "clinical"
+              },
+              {
+                "url": "doc-purpose",
+                "valueCode": "withpa"
+              },
+              {
+                "url": "questionnaire",
+                "valueCanonical": "http://example.org/fhir/Questionnaire/home-o2-std-questionnaire"
+              },
+              {
+                "url": "reason",
+                "valueCodeableConcept": {
+                  "text": "Documentation required per payer policy"
+                }
+              },
+              {
+                "url": "billingCode",
+                "valueCoding": {
+                  "system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+                  "code": "E0424"
+                }
+              },
+              {
+                "url": "date",
+                "valueDate": "2026-12-05"
+              },
+              {
+                "url": "coverage-assertion-id",
+                "valueString": "home-oxygen-therapy-2026-12-05-coverage-1"
+              }
+            ]
+          }
+        ],
+        "status": "draft",
+        "intent": "original-order",
+        "codeCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code": "E0424"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/example"
+        },
+        "authoredOn": "2026-12-05T06:22:02+00:00",
+        "requester": {
+          "reference": "Practitioner/PractitionerExample"
+        },
+        "insurance": [
+          {
+            "reference": "Coverage/coverage-1"
+          }
+        ]
+      }
+    }
+  ]
+}

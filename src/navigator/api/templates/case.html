@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Case {{ case.id[:8] }}{% endblock %}
+{% block content %}
+{% set req = case.required_acks %}
+{% set waiting = case.status == 'AWAITING_APPROVAL' %}
+<h1>{{ case.service_code }} · <span class="mono">{{ case.order_ref }}</span>
+  <span class="badge {{ 'b-warn' if waiting else ('b-bad' if case.status in ['ESCALATED','DENIED'] else 'b-ok' if case.status in ['APPROVED','CLOSED_APPROVED'] else '') }}">{{ case.status }}</span></h1>
+<p class="muted">Case <span class="mono">{{ case.id }}</span> · priority {{ case.priority }}
+  {% if case.decision_due_at %} · payer decision due {{ case.decision_due_at[:16] }}{% endif %}
+  {% if case.sla_state %} <span class="badge {{ 'b-bad' if case.sla_state == 'breached' else 'b-warn' }}">SLA {{ case.sla_state }}</span>{% endif %}</p>
+
+{% if message %}<div class="banner ok">{{ message }}</div>{% endif %}
+{% if error %}<div class="banner bad"><strong>Not recorded:</strong> {{ error }}</div>{% endif %}
+{% if mode != 'normal' %}<div class="banner {{ 'bad' if mode == 'off' else 'warn' }}">Autonomy is <strong>{{ mode }}</strong>.</div>{% endif %}
+
+{% for x in case.injection %}
+<div class="banner bad"><strong>Possible prompt injection</strong> in <span class="mono">{{ x.source }}</span>
+  (score {{ '%.2f'|format(x.score) }}; {{ x.signals|join(', ') }}).
+  The extractor's output is typed, and facts quoted from the flagged passage were rejected:
+  {% for r in x.rejected %}<span class="badge b-bad">{{ r.fact_type }}</span> {% else %}none{% endfor %}.</div>
+{% endfor %}
+{% for c in case.conflicts %}<div class="banner warn"><strong>Conflicting evidence:</strong> {{ c }}</div>{% endfor %}
+
+<h2>Answers</h2>
+<table>
+  <thead><tr><th>Item</th><th>Answer</th><th>Source</th><th>Evidence</th>{% if waiting and req %}<th>Acknowledge</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for a in case.answers %}
+  {% set key = 'item:' ~ a.link_id %}
+  <tr>
+    <td class="mono">{{ a.link_id }}{% if a.decisive %} <span class="badge">decisive</span>{% endif %}</td>
+    <td><strong>{{ a.value }}</strong>
+      {% if a.status != 'verified' %}<span class="badge {{ 'b-bad' if a.status == 'blocked' else 'b-warn' }}">{{ a.status }}</span>{% endif %}</td>
+    <td>{% if a.method == 'llm' %}<span class="badge b-ai">AI-proposed</span><div class="muted mono">{{ a.model }}</div>
+        {% elif a.method == 'cql' %}<span class="badge">payer CQL</span>{% else %}<span class="badge">{{ a.method }}</span>{% endif %}
+        {% if a.confidence is not none %}<div class="muted">confidence {{ '%.2f'|format(a.confidence) }}</div>{% endif %}</td>
+    <td>{% for e in a.evidence %}
+          {% if e.quote %}<blockquote>“{{ e.quote }}”<div class="muted mono">{{ e.source }} [{{ e.start }}–{{ e.end }}]{% if e.verified %} · re-verified{% endif %}</div></blockquote>
+          {% else %}<div class="mono">{{ e.source }} {{ e.value }}</div>{% endif %}
+        {% else %}<span class="muted">structured data (CQL)</span>{% endfor %}</td>
+    {% if waiting and req %}<td>{% if key in req %}
+      <label class="ack"><input type="checkbox" name="ack" value="{{ key }}" form="decision-form" {% if key in acked %}checked{% endif %}>
+        {{ req[key] }}</label>{% endif %}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if case.documents %}
+<h2>Cited notes</h2>
+{% for d in case.documents %}
+<div class="card"><div class="muted mono">{{ d.ref }}</div>
+  {% if d.changed %}<div class="banner bad">This note changed after it was cited. Its evidence no longer holds.</div>
+  {% elif d.segments %}<pre class="note">{% for text, hit in d.segments %}{% if hit %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}</pre>
+  {% else %}<span class="muted">The note couldn't be loaded from the EHR; the quotes above are what was verified.</span>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+<h2>Coverage criteria (NCD 240.2)</h2>
+<table>
+  <thead><tr><th>Criterion</th><th>Status</th><th>By</th><th>Finding and policy text</th>{% if waiting and req %}<th>Acknowledge</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for f in case.findings %}
+  {% set key = 'criterion:' ~ f.criterion %}
+  <tr>
+    <td><span class="mono">{{ f.criterion }}</span><div class="muted">{{ f.label }}</div></td>
+    <td><span class="badge {{ 'b-ok' if f.status == 'met' else 'b-bad' if f.status == 'not_met' else 'b-warn' }}">{{ f.status }}</span></td>
+    <td>{{ 'rules' if f.source == 'rules' else 'policy critic (AI)' }}
+      {% if f.disagrees %}<div><span class="badge b-warn">disagrees with the rules</span></div>{% endif %}</td>
+    <td>{{ f.gap or '' }}
+      {% for c in f.citations %}<details><summary>{{ c.doc }} · {{ c.section }}</summary><blockquote>{{ c.text }}</blockquote></details>{% endfor %}</td>
+    {% if waiting and req %}<td>{% if key in req and f.source == 'llm' %}
+      <label class="ack"><input type="checkbox" name="ack" value="{{ key }}" form="decision-form" {% if key in acked %}checked{% endif %}> {{ req[key] }}</label>{% endif %}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if case.rejected_facts %}
+<details><summary>{{ case.rejected_facts|length }} extracted fact(s) were rejected by the checks</summary>
+<table><tbody>{% for r in case.rejected_facts %}<tr><td class="mono">{{ r.source }}</td><td>{{ r.fact_type }}</td><td>{{ r.reason }}</td></tr>{% endfor %}</tbody></table>
+</details>
+{% endif %}
+
+{% if case.bundle %}
+<h2>What will be sent</h2>
+<div class="card">
+  <p>PAS bundle v{{ case.bundle.version }} · {{ case.bundle.resource_count }} resources
+    ({% for t, n in case.bundle.resource_types.items() %}{{ t }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %})
+    · validation {% if case.bundle.validation and case.bundle.validation.ok %}<span class="badge b-ok">passed</span>{% else %}<span class="badge b-bad">failed</span>{% endif %}</p>
+  <p class="muted mono">sha-256 {{ case.bundle.hash }}</p>
+  <table><thead><tr><th>Questionnaire item</th><th>Answer sent</th></tr></thead><tbody>
+  {% for a in case.bundle.answers %}<tr><td>{{ a.text or a.link_id }}</td><td><strong>{{ a.value }}</strong></td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endif %}
+
+{% if case.appeal %}
+<h2>Appeal draft</h2>
+<div class="banner warn">Drafted by AI from the verified evidence and the policy text, for you to review, edit and
+  send yourself. <strong>Nothing has been sent.</strong> Every number in it comes from an item it cites.</div>
+<div class="card">
+  <p><strong>Re: {{ case.appeal.subject }}</strong></p>
+  {% for p in case.appeal.paragraphs %}<p>{{ p.text }}</p>{% endfor %}
+  <details><summary>What the markers point to</summary>
+    <table><tbody>{% for k, v in case.appeal['items'].items() %}<tr><td class="mono">[{{ k }}]</td><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+  </details>
+</div>
+{% endif %}
+
+{% if waiting %}
+<h2>Decision</h2>
+{% if can_decide and case.bundle %}
+<form id="decision-form" method="post" action="/console/cases/{{ case.id }}/decision" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="bundle_hash" value="{{ case.bundle.hash }}">
+  {% if req %}<p><strong>{{ req|length }} item(s) need your individual acknowledgement</strong> (checkboxes above) before you can approve.</p>{% endif %}
+  <label class="ack"><input type="checkbox" name="attest" value="yes"> {{ attestation }}</label>
+  <p><label>Comments (required to send back or cancel)<textarea name="comments" rows="2"></textarea></label></p>
+  <button class="primary" name="decision" value="approve">Approve and submit this bundle</button>
+  <button name="decision" value="request_changes">Send back for changes</button>
+  <button class="danger" name="decision" value="cancel">Cancel request</button>
+  <p class="muted">Your approval is bound to bundle hash {{ case.bundle.hash[:16] }}…; if the bundle changes, it won't apply.</p>
+</form>
+{% else %}
+<p class="muted">Your role can view this case but not decide it.</p>
+{% endif %}
+{% endif %}
+
+<h2>Timeline</h2>
+<table><tbody>
+{% for e in case.events %}<tr><td class="muted">{{ e.at[:19] }}</td><td>{{ e.from or '' }} → <strong>{{ e.to }}</strong></td><td class="mono">{{ e.actor }}</td><td>{{ e.reason or '' }}</td></tr>{% endfor %}
+{% for s in case.submissions %}<tr><td class="muted">submission #{{ s.attempt }}</td><td>HTTP {{ s.http_status or 'pending' }}</td><td>{{ s.review_action or '' }}</td><td>{{ s.auth_number or '' }}</td></tr>{% endfor %}
+{% for q in case.inquiries %}<tr><td class="muted">{{ q.at[:19] }}</td><td>$inquire</td><td>{{ q.review_action or '' }}</td><td>{{ 'matched' if q.matched else 'no match' }}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

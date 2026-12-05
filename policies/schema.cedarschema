@@ -1,0 +1,52 @@
+// PA Navigator authorization schema (ADR 0003, plan §6.3-6.5).
+//
+// Every request is validated against this schema before it is evaluated; a request that doesn't
+// match (unknown action, wrong principal type, missing context field) is denied.
+
+// ---- principals. Membership in a Role is how policies grant anything.
+entity Role;
+entity Agent in [Role];     // LLM roles: quarantined_extractor, answer_mapper, policy_critic
+entity Service in [Role];   // deterministic processes: workflow, commit, pas-tracker, ...
+entity User in [Role];      // people; their roles come from Keycloak (clinician, pa_coordinator, admin, auditor)
+
+// ---- resources
+entity Patient;             // id = FHIR reference, e.g. "Patient/123"
+entity Case;                // id = case UUID
+entity PolicyCorpus;        // public coverage policy text
+entity Console;             // the reviewer console / admin surface itself
+
+// What the caller knows about the case at the moment of the request. Filled by the gateway from
+// Postgres, never from the caller's (or the model's) arguments.
+type CaseContext = {
+  case_patient: Patient,    // the one patient this case is about
+  case_open: Bool,          // not in a terminal status
+  case_status: String,
+  autonomy_mode: String,    // normal | assist_only | off  (the kill switch)
+  approval_present: Bool,   // a recorded "approve" for the latest bundle
+  approval_hash: String,    // the bundle hash that approval is bound to
+  bundle_hash: String,      // the hash of the bundle about to be sent
+  approver_role: String,
+  llm_calls: Long,          // live model calls already made for this case
+  llm_tokens: Long,         // tokens already used for this case
+};
+
+// ---- actions. FhirRead and AnyWrite are action groups: policies name the group.
+action "FhirRead";
+action "AnyWrite";
+
+action "fhir.search_patient_data", "fhir.read" in ["FhirRead"]
+  appliesTo { principal: [Agent, Service], resource: Patient, context: CaseContext };
+action "policy.search"
+  appliesTo { principal: [Agent, Service], resource: PolicyCorpus, context: CaseContext };
+action "llm.complete"
+  appliesTo { principal: Agent, resource: Case, context: CaseContext };
+
+// T2 (needs a hash-bound human approval) and T3 (prohibited) actions.
+action "pas.submit", "ehr.write", "order.modify", "request.withdraw", "sign" in ["AnyWrite"]
+  appliesTo { principal: [Agent, Service, User], resource: Case, context: CaseContext };
+
+// What people do in the console.
+action "case.view", "case.decide"
+  appliesTo { principal: User, resource: Case, context: CaseContext };
+action "queue.view", "audit.view", "autonomy.set"
+  appliesTo { principal: User, resource: Console, context: CaseContext };

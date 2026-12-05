@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+data/synthea/output/
+data/synthea/*.jar
+node_modules/
+.verify-logs/
+.cache/
+evals/golden/results/
+.hypothesis/
+evals/chaos/*.json
+# Generated per machine from realm.template.json (scripts/keycloak_realm.py): holds credentials
+infra/keycloak/pa-navigator-realm.json

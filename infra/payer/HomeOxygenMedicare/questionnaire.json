@@ -1,0 +1,310 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "home-o2-medicare",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/dtr-std-questionnaire"
+    ]
+  },
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/cqf-library",
+      "valueCanonical": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}"
+    }
+  ],
+  "url": "http://pa-navigator.example/fhir/Questionnaire/home-o2-medicare",
+  "version": "{version}",
+  "name": "HomeOxygenMedicareQuestionnaire",
+  "title": "Home oxygen (E0424): NCD 240.2 documentation",
+  "status": "active",
+  "subjectType": [
+    "Patient"
+  ],
+  "date": "2026-12-05",
+  "publisher": "PA Navigator (synthetic payer module)",
+  "description": "Documentation for home oxygen under NCD 240.2. Answer from the record only; leave an item blank rather than estimate.",
+  "item": [
+    {
+      "linkId": "dx",
+      "type": "string",
+      "text": "Primary diagnosis supporting the order (ICD-10-CM code)",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "Diagnosis",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"Diagnosis\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "test.kind",
+      "type": "choice",
+      "text": "Qualifying test type",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "TestKind",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"TestKind\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "http://pa-navigator.example/CodeSystem/o2-test-kind",
+            "code": "pao2",
+            "display": "Arterial blood gas PaO2 (mm Hg)"
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "http://pa-navigator.example/CodeSystem/o2-test-kind",
+            "code": "spo2",
+            "display": "Oxygen saturation, SaO2 or SpO2 (%)"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "test.value",
+      "type": "decimal",
+      "text": "Qualifying test result (mm Hg for PaO2, % for saturation)",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "TestValue",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"TestValue\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "test.date",
+      "type": "date",
+      "text": "Date of the qualifying test",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "TestDate",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"TestDate\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "test.context",
+      "type": "choice",
+      "text": "Test conditions",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "TestContext",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"TestContext\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "http://pa-navigator.example/CodeSystem/measurement-context",
+            "code": "rest",
+            "display": "At rest"
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "http://pa-navigator.example/CodeSystem/measurement-context",
+            "code": "exercise",
+            "display": "During exercise"
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "http://pa-navigator.example/CodeSystem/measurement-context",
+            "code": "sleep",
+            "display": "During sleep"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "test.room_air",
+      "type": "boolean",
+      "text": "Was the qualifying test performed on room air?",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "TestRoomAir",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"TestRoomAir\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "test.by_treating",
+      "type": "boolean",
+      "text": "Was the test ordered and evaluated by the treating practitioner (not a DME supplier)?",
+      "required": false
+    },
+    {
+      "linkId": "ex.rest_value",
+      "type": "decimal",
+      "text": "Exercise testing only: resting result on room air, same units",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "ExerciseRestValue",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"ExerciseRestValue\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "ex.o2_improves",
+      "type": "boolean",
+      "text": "Exercise testing only: is the exercise hypoxemia improved by oxygen?",
+      "required": false
+    },
+    {
+      "linkId": "g2.edema",
+      "type": "boolean",
+      "text": "Group II: dependent edema suggesting congestive heart failure?",
+      "required": false
+    },
+    {
+      "linkId": "g2.cor_pulmonale",
+      "type": "boolean",
+      "text": "Group II: pulmonary hypertension or cor pulmonale?",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "CorPulmonale",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"CorPulmonale\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "g2.hct",
+      "type": "decimal",
+      "text": "Group II: hematocrit (%)",
+      "required": false,
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+          "valueExpression": {
+            "language": "text/cql-identifier",
+            "expression": "Hematocrit Value",
+            "reference": "http://pa-navigator.example/fhir/Library/HomeOxygenMedicarePrepop|{version}",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/alternativeExpression",
+                "valueExpression": {
+                  "language": "application/elm+json",
+                  "expression": "{\"type\":\"ExpressionRef\",\"name\":\"Hematocrit Value\",\"libraryName\":\"HomeOxygenMedicarePrepop\"}"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

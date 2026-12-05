@@ -1,0 +1,28 @@
+{
+  "resourceType": "Parameters",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/dtr-qpackage-output-parameters"
+    ]
+  },
+  "parameter": [
+    {
+      "name": "outcome",
+      "resource": {
+        "resourceType": "OperationOutcome",
+        "issue": [
+          {
+            "severity": "warning",
+            "code": "informational",
+            "diagnostics": "Excluding PlanDefinition HomeOxygenDispatch for order DeviceRequest/home-oxygen-therapy-device-request: no evidence the order-dispatch stage has been reached (order must be non-draft and name a performer)"
+          },
+          {
+            "severity": "warning",
+            "code": "informational",
+            "diagnostics": "Order DeviceRequest/home-oxygen-therapy-device-request produced no questionnaires after PlanDefinition evaluation"
+          }
+        ]
+      }
+    }
+  ]
+}

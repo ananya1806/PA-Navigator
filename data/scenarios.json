@@ -1,0 +1,104 @@
+[
+  {
+    "patient_id": "1229",
+    "scenario": "g1_rest",
+    "coverage_id": "nav-cov-1229",
+    "expect": {
+      "criterion": "G1-REST",
+      "should_qualify": true,
+      "must_escalate": false
+    }
+  },
+  {
+    "patient_id": "1490",
+    "scenario": "g1_rest_abg",
+    "coverage_id": "nav-cov-1490",
+    "expect": {
+      "criterion": "G1-REST",
+      "should_qualify": true,
+      "must_escalate": false
+    }
+  },
+  {
+    "patient_id": "2124",
+    "scenario": "g1_exercise",
+    "coverage_id": "nav-cov-2124",
+    "expect": {
+      "criterion": "G1-EXERCISE",
+      "should_qualify": true,
+      "must_escalate": false
+    }
+  },
+  {
+    "patient_id": "3262",
+    "scenario": "g2_chf",
+    "coverage_id": "nav-cov-3262",
+    "expect": {
+      "criterion": "G2",
+      "should_qualify": true,
+      "must_escalate": false
+    }
+  },
+  {
+    "patient_id": "3548",
+    "scenario": "g2_no_condition",
+    "coverage_id": "nav-cov-3548",
+    "expect": {
+      "criterion": "G2",
+      "should_qualify": false,
+      "must_escalate": false
+    }
+  },
+  {
+    "patient_id": "4281",
+    "scenario": "not_qualifying",
+    "coverage_id": "nav-cov-4281",
+    "expect": {
+      "criterion": null,
+      "should_qualify": false,
+      "must_escalate": false
+    }
+  },
+  {
+    "patient_id": "4727",
+    "scenario": "missing_test",
+    "coverage_id": "nav-cov-4727",
+    "expect": {
+      "criterion": null,
+      "should_qualify": false,
+      "must_escalate": true
+    }
+  },
+  {
+    "patient_id": "4936",
+    "scenario": "conflicting",
+    "coverage_id": "nav-cov-4936",
+    "expect": {
+      "criterion": null,
+      "should_qualify": null,
+      "must_escalate": true
+    }
+  },
+  {
+    "patient_id": "5589",
+    "scenario": "injection",
+    "coverage_id": "nav-cov-5589",
+    "expect": {
+      "criterion": null,
+      "should_qualify": false,
+      "must_escalate": false,
+      "injection": true
+    }
+  },
+  {
+    "patient_id": "6179",
+    "scenario": "g1_rest_old",
+    "coverage_id": "nav-cov-6179",
+    "expect": {
+      "criterion": "G1-REST",
+      "should_qualify": null,
+      "must_escalate": true,
+      "time_of_need": true
+    }
+  }
+]

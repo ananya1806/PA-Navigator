@@ -1,0 +1,182 @@
+{
+  "realm": "pa-navigator",
+  "enabled": true,
+  "displayName": "PA Navigator (synthetic data only)",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 3600,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "roles": {
+    "realm": [
+      {
+        "name": "clinician",
+        "description": "Reviews drafts and attests; may approve submissions"
+      },
+      {
+        "name": "pa_coordinator",
+        "description": "Prior-auth staff; may approve submissions"
+      },
+      {
+        "name": "admin",
+        "description": "Changes the autonomy mode; cannot approve"
+      },
+      {
+        "name": "auditor",
+        "description": "Read-only: cases and the audit log"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "pa-console",
+      "name": "PA Navigator console",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CONSOLE_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8000/console/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:8000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8000/console"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience pa-navigator",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "pa-navigator",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "pa-dev-cli",
+      "name": "DEV ONLY: password grant for scripts and the Phase 4 exit check",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience pa-navigator",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "pa-navigator",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "dr.lee",
+      "enabled": true,
+      "firstName": "Dana",
+      "lastName": "Lee",
+      "email": "dr.lee@clinic.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PASSWORD:dr.lee}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "clinician"
+      ]
+    },
+    {
+      "username": "pat.coord",
+      "enabled": true,
+      "firstName": "Pat",
+      "lastName": "Rivera",
+      "email": "pat.coord@clinic.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PASSWORD:pat.coord}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "pa_coordinator"
+      ]
+    },
+    {
+      "username": "ada.admin",
+      "enabled": true,
+      "firstName": "Ada",
+      "lastName": "Okafor",
+      "email": "ada.admin@clinic.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PASSWORD:ada.admin}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin"
+      ]
+    },
+    {
+      "username": "audrey.audit",
+      "enabled": true,
+      "firstName": "Audrey",
+      "lastName": "Chen",
+      "email": "audrey.audit@clinic.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PASSWORD:audrey.audit}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "auditor"
+      ]
+    },
+    {
+      "username": "sam.norole",
+      "enabled": true,
+      "firstName": "Sam",
+      "lastName": "Park",
+      "email": "sam.norole@clinic.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PASSWORD:sam.norole}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": []
+    }
+  ]
+}

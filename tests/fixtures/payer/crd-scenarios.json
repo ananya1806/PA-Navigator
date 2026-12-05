@@ -1,0 +1,1643 @@
+[ {
+  "id" : "cardiology-consultation",
+  "name" : "Cardiology Consultation Appointment",
+  "description" : "Coverage requirements for scheduling cardiology consultation appointments. Tests referral capture and network guidance for coverage review.",
+  "hooks" : [ {
+    "id" : "cardiology-consultation-appointment-book",
+    "hookName" : "appointment-book",
+    "label" : "Appointment Book",
+    "requestJson" : {
+  "hookInstance" : "a88bfba7-8dfb-4c69-99e1-730c57137e27",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "appointment-book",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "appointments" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:0c74fe09-5368-408d-a265-09f8dca279b0",
+        "resource" : {
+          "resourceType" : "Appointment",
+          "id" : "cardiology-consultation-appointment",
+          "contained" : [ {
+            "resourceType" : "Patient",
+            "id" : "appointment-patient",
+            "meta" : {
+              "profile" : [ "http://hl7.org/fhir/us/davinci-crd/StructureDefinition/profile-patient" ]
+            },
+            "identifier" : [ {
+              "system" : "http://example.org/mrn",
+              "value" : "MRN-cardiology-consultation"
+            } ],
+            "name" : [ {
+              "family" : "Example",
+              "given" : [ "Pat" ]
+            } ],
+            "telecom" : [ {
+              "system" : "phone",
+              "value" : "555-0101"
+            } ],
+            "gender" : "unknown",
+            "communication" : [ {
+              "language" : {
+                "coding" : [ {
+                  "system" : "urn:ietf:bcp:47",
+                  "code" : "en",
+                  "display" : "English"
+                } ]
+              }
+            } ],
+            "link" : [ {
+              "other" : {
+                "reference" : "#appointment-patient"
+              },
+              "type" : "seealso"
+            } ]
+          }, {
+            "resourceType" : "Practitioner",
+            "id" : "appointment-practitioner",
+            "meta" : {
+              "profile" : [ "http://hl7.org/fhir/us/davinci-crd/StructureDefinition/profile-practitioner" ]
+            },
+            "identifier" : [ {
+              "system" : "http://hl7.org/fhir/sid/us-npi",
+              "value" : "1234567893"
+            } ],
+            "name" : [ {
+              "family" : "Provider",
+              "given" : [ "Primary" ]
+            } ],
+            "qualification" : [ {
+              "code" : {
+                "coding" : [ {
+                  "system" : "http://terminology.hl7.org/CodeSystem/v2-0360",
+                  "code" : "MD",
+                  "display" : "Doctor of Medicine"
+                } ]
+              }
+            } ]
+          } ],
+          "status" : "proposed",
+          "serviceType" : [ {
+            "coding" : [ {
+              "system" : "http://snomed.info/sct",
+              "code" : "394579002"
+            } ]
+          } ],
+          "start" : "2026-12-05T06:21:35.211+00:00",
+          "end" : "2026-12-05T06:51:35.211+00:00",
+          "participant" : [ {
+            "actor" : {
+              "reference" : "#appointment-patient"
+            },
+            "status" : "accepted"
+          }, {
+            "type" : [ {
+              "coding" : [ {
+                "system" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                "code" : "PPRF"
+              } ]
+            } ],
+            "actor" : {
+              "reference" : "#appointment-practitioner"
+            },
+            "status" : "accepted"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "documentation-required",
+  "name" : "Documentation Required",
+  "description" : "Demonstration rule that always requires prior authorization with supporting clinical documentation, producing a pended (A4) PAS response with a questionnaire documentation request for the CDex attachments workflow",
+  "hooks" : [ {
+    "id" : "documentation-required-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "2da4650f-be2b-42fa-bc70-9f77c2b05d8a",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:e495b9e5-ac71-4f8b-bb15-36fe65a22533",
+        "resource" : {
+          "resourceType" : "DeviceRequest",
+          "id" : "documentation-required-device-request",
+          "status" : "draft",
+          "intent" : "original-order",
+          "codeCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "E0466"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "excluded-services",
+  "name" : "Excluded Services",
+  "description" : "Experimental and investigational gene therapy procedures excluded from plan coverage",
+  "hooks" : [ {
+    "id" : "excluded-services-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "d6fc05df-fe59-4a14-aa18-b42c395dc6b2",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:167c789c-0cd6-4d2f-8cf4-2fd5fedff932",
+        "resource" : {
+          "resourceType" : "DeviceRequest",
+          "id" : "excluded-services-device-request",
+          "status" : "draft",
+          "intent" : "original-order",
+          "codeCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "J3490"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "home-health-assessment",
+  "name" : "Home Health Service Assessment Coverage Requirements",
+  "description" : "CRD rule for home health services that provides coverage determination and documentation requirements at order signing.",
+  "hooks" : [ {
+    "id" : "home-health-assessment-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "616dad4e-4103-40f9-8988-36aed75dcb35",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:cd6280ca-5b54-4f87-bb46-79d035be6e2c",
+        "resource" : {
+          "resourceType" : "ServiceRequest",
+          "id" : "home-health-assessment-service-request",
+          "status" : "draft",
+          "intent" : "order",
+          "code" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "G0151"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "home-oxygen-therapy",
+  "name" : "Home Oxygen Therapy",
+  "description" : "Home Oxygen Therapy devices",
+  "hooks" : [ {
+    "id" : "home-oxygen-therapy-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "2865cce9-410a-4858-941c-af5d4c3dcf0d",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:efd65bf4-830f-48e9-9fe5-9ceef4ef960a",
+        "resource" : {
+          "resourceType" : "DeviceRequest",
+          "id" : "home-oxygen-therapy-device-request",
+          "status" : "draft",
+          "intent" : "original-order",
+          "codeCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "E0424"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "home-oxygen-dispatch",
+  "name" : "Home Oxygen Therapy Dispatch",
+  "description" : "Coverage determination for home oxygen therapy when dispatched to a DME supplier. Requires qualifying diagnosis documentation and supplier network verification.",
+  "hooks" : [ {
+    "id" : "home-oxygen-dispatch-order-dispatch",
+    "hookName" : "order-dispatch",
+    "label" : "Order Dispatch",
+    "requestJson" : {
+  "hookInstance" : "495131fa-9bb9-4e18-95cb-c2f42e4b488a",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-dispatch",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "patientId" : "example",
+    "performer" : "Practitioner/full",
+    "dispatchedOrders" : [ "DeviceRequest/home-oxygen-dispatch-device-request" ]
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    },
+    "dispatchedOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "resource" : {
+          "resourceType" : "DeviceRequest",
+          "id" : "home-oxygen-dispatch-device-request",
+          "status" : "draft",
+          "intent" : "original-order",
+          "codeCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "E0424"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "hospital-beds-and-accessories",
+  "name" : "Hospital Beds and Accessories",
+  "description" : "Hospital Beds and Accessories devices - provides coverage guidance with hook-specific behavior for order-select (alternatives) and order-sign (documentation requirements)",
+  "hooks" : [ {
+    "id" : "hospital-beds-and-accessories-order-select",
+    "hookName" : "order-select",
+    "label" : "Order Select",
+    "requestJson" : {
+  "hookInstance" : "f1f02234-316a-4466-812a-2b49e51946e8",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-select",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "selections" : [ "DeviceRequest/hospital-beds-and-accessories-device-request" ],
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:9b65d015-86c1-4cd7-9386-9d32d03f1508",
+        "resource" : {
+          "resourceType" : "DeviceRequest",
+          "id" : "hospital-beds-and-accessories-device-request",
+          "status" : "draft",
+          "intent" : "original-order",
+          "codeCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "E0250"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  }, {
+    "id" : "hospital-beds-and-accessories-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "f680468f-7eb6-405f-a800-6efccc320d89",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:37e0e388-aa82-42ed-a59f-e05100f26596",
+        "resource" : {
+          "resourceType" : "DeviceRequest",
+          "id" : "hospital-beds-and-accessories-device-request",
+          "status" : "draft",
+          "intent" : "original-order",
+          "codeCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "E0250"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "imaging-network-dispatch",
+  "name" : "Imaging Services Network Dispatch",
+  "description" : "Coverage determination for imaging services (CT, MRI) based on performing facility network status. Out-of-network facilities require prior authorization.",
+  "hooks" : [ {
+    "id" : "imaging-network-dispatch-order-dispatch",
+    "hookName" : "order-dispatch",
+    "label" : "Order Dispatch",
+    "requestJson" : {
+  "hookInstance" : "35e97262-db51-41f6-a8dd-73c6512bc0f1",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-dispatch",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "patientId" : "example",
+    "performer" : "Practitioner/full",
+    "dispatchedOrders" : [ "ServiceRequest/imaging-network-dispatch-service-request" ]
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    },
+    "dispatchedOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "resource" : {
+          "resourceType" : "ServiceRequest",
+          "id" : "imaging-network-dispatch-service-request",
+          "status" : "draft",
+          "intent" : "order",
+          "code" : {
+            "coding" : [ {
+              "system" : "http://www.ama-assn.org/go/cpt",
+              "code" : "70553"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "immunosuppressive-drugs",
+  "name" : "Immunosuppressive Drugs",
+  "description" : "Immunosuppressive Drugs",
+  "hooks" : [ {
+    "id" : "immunosuppressive-drugs-order-select",
+    "hookName" : "order-select",
+    "label" : "Order Select",
+    "requestJson" : {
+  "hookInstance" : "945c084f-7143-4781-afe5-7f8f06eb5e2a",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-select",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "selections" : [ "MedicationRequest/immunosuppressive-drugs-medication-request" ],
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:96348513-21a1-45f4-b9a9-4aa4532d6daf",
+        "resource" : {
+          "resourceType" : "MedicationRequest",
+          "id" : "immunosuppressive-drugs-medication-request",
+          "status" : "active",
+          "intent" : "order",
+          "medicationCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code" : "105585"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  }, {
+    "id" : "immunosuppressive-drugs-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "8764d2f4-8529-4864-9769-b169482214f6",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:5a26bc1c-fd77-416f-a8c4-47c00a4244f1",
+        "resource" : {
+          "resourceType" : "MedicationRequest",
+          "id" : "immunosuppressive-drugs-medication-request",
+          "status" : "active",
+          "intent" : "order",
+          "medicationCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code" : "105585"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "opioid-prescribing",
+  "name" : "Opioid Prescribing Coverage Requirements Discovery",
+  "description" : "CRD rule for opioid prescribing that provides hook-specific guidance: order-select shows safety warnings and alternatives, order-sign provides coverage determination and documentation requirements.",
+  "hooks" : [ {
+    "id" : "opioid-prescribing-order-select",
+    "hookName" : "order-select",
+    "label" : "Order Select",
+    "requestJson" : {
+  "hookInstance" : "9843102d-80b0-4a8f-ac4b-c180286b3696",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-select",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "selections" : [ "MedicationRequest/opioid-prescribing-medication-request" ],
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:eb3fe3ff-1481-43d1-ac9c-3c2927835830",
+        "resource" : {
+          "resourceType" : "MedicationRequest",
+          "id" : "opioid-prescribing-medication-request",
+          "status" : "active",
+          "intent" : "order",
+          "medicationCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code" : "197696"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  }, {
+    "id" : "opioid-prescribing-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "da5bb442-1408-42e3-ae6f-f0a2fb40080b",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:95d4df8a-a30e-4424-97cd-cc0c2489d2bd",
+        "resource" : {
+          "resourceType" : "MedicationRequest",
+          "id" : "opioid-prescribing-medication-request",
+          "status" : "active",
+          "intent" : "order",
+          "medicationCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code" : "197696"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "physical-therapy",
+  "name" : "Physical Therapy Appointment",
+  "description" : "Coverage requirements for scheduling physical therapy appointments. Uses plan-specific session limits for testing.",
+  "hooks" : [ {
+    "id" : "physical-therapy-appointment-book",
+    "hookName" : "appointment-book",
+    "label" : "Appointment Book",
+    "requestJson" : {
+  "hookInstance" : "6f8ef3da-2992-400a-a1a1-c449d70c845a",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "appointment-book",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "appointments" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:03f4400f-96fd-4131-aacd-a6270caaff6d",
+        "resource" : {
+          "resourceType" : "Appointment",
+          "id" : "physical-therapy-appointment",
+          "contained" : [ {
+            "resourceType" : "Patient",
+            "id" : "appointment-patient",
+            "meta" : {
+              "profile" : [ "http://hl7.org/fhir/us/davinci-crd/StructureDefinition/profile-patient" ]
+            },
+            "identifier" : [ {
+              "system" : "http://example.org/mrn",
+              "value" : "MRN-physical-therapy"
+            } ],
+            "name" : [ {
+              "family" : "Example",
+              "given" : [ "Pat" ]
+            } ],
+            "telecom" : [ {
+              "system" : "phone",
+              "value" : "555-0101"
+            } ],
+            "gender" : "unknown",
+            "communication" : [ {
+              "language" : {
+                "coding" : [ {
+                  "system" : "urn:ietf:bcp:47",
+                  "code" : "en",
+                  "display" : "English"
+                } ]
+              }
+            } ],
+            "link" : [ {
+              "other" : {
+                "reference" : "#appointment-patient"
+              },
+              "type" : "seealso"
+            } ]
+          }, {
+            "resourceType" : "Practitioner",
+            "id" : "appointment-practitioner",
+            "meta" : {
+              "profile" : [ "http://hl7.org/fhir/us/davinci-crd/StructureDefinition/profile-practitioner" ]
+            },
+            "identifier" : [ {
+              "system" : "http://hl7.org/fhir/sid/us-npi",
+              "value" : "1234567893"
+            } ],
+            "name" : [ {
+              "family" : "Provider",
+              "given" : [ "Primary" ]
+            } ],
+            "qualification" : [ {
+              "code" : {
+                "coding" : [ {
+                  "system" : "http://terminology.hl7.org/CodeSystem/v2-0360",
+                  "code" : "MD",
+                  "display" : "Doctor of Medicine"
+                } ]
+              }
+            } ]
+          } ],
+          "status" : "proposed",
+          "serviceType" : [ {
+            "coding" : [ {
+              "system" : "http://snomed.info/sct",
+              "code" : "91251008"
+            } ]
+          } ],
+          "start" : "2026-12-05T06:21:35.231+00:00",
+          "end" : "2026-12-05T06:51:35.231+00:00",
+          "participant" : [ {
+            "actor" : {
+              "reference" : "#appointment-patient"
+            },
+            "status" : "accepted"
+          }, {
+            "type" : [ {
+              "coding" : [ {
+                "system" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                "code" : "PPRF"
+              } ]
+            } ],
+            "actor" : {
+              "reference" : "#appointment-practitioner"
+            },
+            "status" : "accepted"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+}, {
+  "id" : "prior-auth-required",
+  "name" : "Prior Authorization Required",
+  "description" : "Breast prostheses and related DME items that require prior authorization but no additional clinical documentation",
+  "hooks" : [ {
+    "id" : "prior-auth-required-order-sign",
+    "hookName" : "order-sign",
+    "label" : "Order Sign",
+    "requestJson" : {
+  "hookInstance" : "77915ccf-7d88-49c8-a2d0-70819c6a8b65",
+  "fhirServer" : "http://localhost:8081/fhir",
+  "hook" : "order-sign",
+  "fhirAuthorization" : {
+    "access_token" : "example-token",
+    "token_type" : "Bearer",
+    "expires_in" : 300,
+    "scope" : "patient/Patient.read patient/Coverage.read",
+    "subject" : "cds-service4"
+  },
+  "context" : {
+    "userId" : "Practitioner/PractitionerExample",
+    "patientId" : "example",
+    "draftOrders" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "urn:uuid:2fd6dc63-86d1-41f4-9ff0-d84110c2b1ed",
+        "resource" : {
+          "resourceType" : "DeviceRequest",
+          "id" : "prior-auth-required-device-request",
+          "status" : "draft",
+          "intent" : "original-order",
+          "codeCodeableConcept" : {
+            "coding" : [ {
+              "system" : "http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets",
+              "code" : "L8000"
+            } ]
+          },
+          "subject" : {
+            "reference" : "Patient/example"
+          },
+          "authoredOn" : "2026-12-05T06:21:35+00:00",
+          "requester" : {
+            "reference" : "Practitioner/PractitionerExample"
+          },
+          "insurance" : [ {
+            "reference" : "Coverage/coverage-1"
+          } ]
+        }
+      } ]
+    }
+  },
+  "prefetch" : {
+    "patient" : {
+      "resourceType" : "Patient",
+      "id" : "example",
+      "name" : [ {
+        "family" : "Test",
+        "given" : [ "Patient" ]
+      } ],
+      "gender" : "male",
+      "birthDate" : "1960-01-01"
+    },
+    "coverage" : {
+      "resourceType" : "Bundle",
+      "type" : "collection",
+      "entry" : [ {
+        "fullUrl" : "http://localhost:8081/fhir/Coverage/coverage-1",
+        "resource" : {
+          "resourceType" : "Coverage",
+          "id" : "coverage-1",
+          "status" : "active",
+          "subscriberId" : "10A3D58WH456",
+          "beneficiary" : {
+            "reference" : "Patient/example"
+          },
+          "relationship" : {
+            "coding" : [ {
+              "system" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+              "code" : "self",
+              "display" : "Self"
+            } ]
+          },
+          "payor" : [ {
+            "reference" : "Organization/cms-payer"
+          } ]
+        }
+      }, {
+        "resource" : {
+          "resourceType" : "Organization",
+          "id" : "cms-payer",
+          "identifier" : [ {
+            "system" : "urn:oid:2.16.840.1.113883.6.300",
+            "value" : "00001"
+          } ],
+          "name" : "Centers for Medicare and Medicaid Services"
+        }
+      } ]
+    }
+  }
+}
+  } ]
+} ]

@@ -1,0 +1,69 @@
+[project]
+name = "pa-navigator"
+version = "0.1.0"
+description = "Governed, provider-side prior-authorization agent on HL7 Da Vinci CRD/DTR/PAS"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "sqlalchemy>=2.0.30",
+  "psycopg[binary]>=3.2",
+  "alembic>=1.13",
+  "httpx>=0.27",
+  "tenacity>=9.0",
+  "langgraph>=1.2.25",
+  "langgraph-checkpoint-postgres>=3.2.1",
+  "psycopg-pool>=3.3.3",
+  "cedarpy>=4.12.2",
+  "pyjwt[crypto]>=2.15.1",
+  "jinja2>=3.1.6",
+  "python-multipart>=0.0.34",
+  "itsdangerous>=2.2.0",
+  "opentelemetry-sdk>=1.46.1",
+  "opentelemetry-exporter-otlp-proto-http>=1.46.1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-timeout>=2.3",
+  "respx>=0.21",
+  "hypothesis>=6.100",
+  "ruff>=0.6",
+  "mypy>=1.11",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/navigator"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs the docker compose stack (HAPI, Postgres)"]
+addopts = "-ra"
+timeout = 60  # a hung test is a failed test (deadlocks must not stall CI)
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts and tests drive local subprocesses/servers and use fixed dev secrets on purpose.
+"scripts/*" = ["S603", "S310", "S106", "S608"]
+"tests/*" = ["S603", "S310", "S106", "S608"]
+"scripts/spike_*" = ["E501", "E701", "B023"]  # Phase 0 spike, kept verbatim as evidence
+"migrations/*" = ["S608"]  # DDL built from a constant tuple
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true

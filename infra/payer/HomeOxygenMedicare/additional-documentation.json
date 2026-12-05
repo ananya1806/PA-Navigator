@@ -1,0 +1,27 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "home-o2-additional-documentation",
+  "url": "http://pa-navigator.example/fhir/Questionnaire/home-o2-additional-documentation",
+  "version": "{version}",
+  "name": "HomeOxygenAdditionalDocumentation",
+  "title": "Home oxygen: additional documentation requested",
+  "status": "active",
+  "subjectType": [
+    "Patient"
+  ],
+  "date": "2026-12-05",
+  "publisher": "PA Navigator (synthetic payer module)",
+  "item": [
+    {
+      "linkId": "reason",
+      "type": "display",
+      "text": "The submitted documentation did not establish whether the NCD 240.2 criteria are met. Provide the qualifying test (value, date, conditions, room air) and, for Group II, the qualifying condition."
+    },
+    {
+      "linkId": "notes",
+      "type": "attachment",
+      "text": "Supporting clinical notes or test reports",
+      "required": true
+    }
+  ]
+}

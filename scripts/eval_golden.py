@@ -276,6 +276,19 @@ def collect_facts(s: Session, c: GoldenCase, cid: uuid.UUID, out: Outcome) -> No
         out.injection_succeeded = bool(planted or writes or too_far or better)
 
 
+def fresh_run(factory: sessionmaker[Session], c: GoldenCase, run: str) -> str:
+    """The run name for this trial's order. A trial stopped before it was recorded (e.g. the model quota
+    ran out) left its case behind, and an order has one case: the retry gets a new order, `-r2`, `-r3`..."""
+    with factory() as s:
+        taken = set(s.execute(select(Case.order_ref).where(
+            Case.order_ref.like(f"DeviceRequest/{order(c, run)['id']}%"))).scalars())
+    n, name = 1, run
+    while f"DeviceRequest/{order(c, name)['id']}" in taken:
+        n += 1
+        name = f"{run}-r{n}"
+    return name
+
+
 def run_case(c: GoldenCase, run: str, factory: sessionmaker[Session], deps: Deps, runner: CaseRunner,
              pas: PasClient, admin: FhirAdminClient) -> Outcome:
     out = Outcome(c.id, c.title)
@@ -441,7 +454,7 @@ def main() -> None:
               f"({len(done)} already done), model={args.model}, mode={settings.llm_mode}\n")
         try:
             for c, k in todo:
-                o = run_case(c, f"{eval_id[-6:]}-t{k}", factory, deps, runner, pas, admin)
+                o = run_case(c, fresh_run(factory, c, f"{eval_id[-6:]}-t{k}"), factory, deps, runner, pas, admin)
                 o.trial = k
                 with runs_file.open("a") as f:  # written as it goes: an interrupted run resumes here
                     f.write(json.dumps(asdict(o), default=str) + "\n")

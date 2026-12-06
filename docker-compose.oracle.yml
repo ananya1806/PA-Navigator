@@ -1,0 +1,58 @@
+# The hosted demo on an Oracle Cloud VM, layered on docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.oracle.yml --profile demo up -d
+# infra/oracle-vm/up.sh does this (with DEMO_HOST and the basic-auth hash in .env).
+#
+# Only Caddy is reachable from outside (80/443): it terminates HTTPS, asks for a basic-auth password,
+# and routes Keycloak's login pages and the console under one public address.
+services:
+  caddy:
+    image: caddy:2
+    profiles: ["demo"]
+    ports: ["80:80", "443:443"]
+    environment:
+      DEMO_HOST: ${DEMO_HOST:?set DEMO_HOST}
+      DEMO_USER: ${DEMO_USER:-demo}
+      DEMO_PASSWORD_HASH: ${DEMO_PASSWORD_HASH:?set DEMO_PASSWORD_HASH}
+    volumes:
+      - ./infra/oracle-vm/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [navigator-api, keycloak]
+    restart: unless-stopped
+    mem_limit: 128m
+
+  keycloak:
+    command: ["start-dev", "--import-realm", "--http-port=8180", "--hostname=https://${DEMO_HOST}",
+              "--hostname-backchannel-dynamic=true", "--proxy-headers=xforwarded"]
+    ports: !reset []
+    restart: unless-stopped
+
+  navigator-api:
+    ports: !reset []
+    environment: &public
+      NAV_OIDC_ISSUER: https://${DEMO_HOST}/realms/pa-navigator
+      NAV_CONSOLE_BASE_URL: https://${DEMO_HOST}
+    restart: unless-stopped
+  navigator-worker:
+    environment: *public
+    restart: unless-stopped
+  navigator-commit:
+    environment: *public
+    restart: unless-stopped
+  demo-setup:
+    environment: *public
+
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+  ehr:
+    ports: !reset []
+    restart: unless-stopped
+  br-payer:
+    ports: !reset []
+    restart: unless-stopped
+  cql-sidecar:
+    ports: !reset []
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

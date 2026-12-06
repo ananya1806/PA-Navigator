@@ -1,9 +1,22 @@
 # Common tasks. Run `make help`.
-.PHONY: help up up-payer up-auth up-chaos chaos down migrate test lint typecheck check data subscribe subscribe-payer api worker commit cql \
+.PHONY: help demo-lite demo-down deploy-oracle up up-payer up-auth up-chaos chaos down migrate test lint typecheck check data subscribe subscribe-payer api worker commit cql \
 	verify-phase1 verify-phase2 load-module load-policies golden-data eval-golden eval-golden-offline verify-phase3 verify-phase4 verify-phase5 eval-offline-k3
 
 help:            ## list targets
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
+
+demo-lite:       ## THE ONE COMMAND: everything in Docker, synthetic data loaded, console at http://localhost:8000/console
+	@docker info >/dev/null 2>&1 || { echo "Docker isn't running. Start Docker Desktop (give it 5 GB of memory) and retry."; exit 1; }
+	docker compose --profile demo build navigator-api
+	docker compose --profile demo run --rm --no-deps --user "$$(id -u):$$(id -g)" -v "$$PWD:/repo" -w /repo --entrypoint python demo-setup scripts/keycloak_realm.py
+	docker compose --profile demo up -d
+	docker compose --profile demo run --rm demo-setup
+demo-down:       ## stop the demo (the EHR and payer keep data in memory, so they start empty next time)
+	docker compose --profile demo down
+
+deploy-oracle:   ## the hosted demo on an Oracle Cloud VM: make deploy-oracle VM=ubuntu@<ip> (infra/oracle-vm/README.md)
+	@test -n "$(VM)" || { echo "usage: make deploy-oracle VM=ubuntu@<public-ip>"; exit 1; }
+	scripts/deploy_oracle.sh $(VM)
 
 up:              ## start Postgres + EHR (HAPI)
 	docker compose up -d
@@ -15,7 +28,7 @@ up-auth:         ## start Keycloak (console login) on 127.0.0.1:8180, with this 
 	uv run python scripts/keycloak_realm.py
 	docker compose --profile auth up -d keycloak
 down:            ## stop everything
-	docker compose --profile payer --profile cql --profile auth --profile chaos down
+	docker compose --profile payer --profile cql --profile auth --profile chaos --profile demo down
 
 migrate:         ## apply database migrations
 	uv run alembic upgrade head

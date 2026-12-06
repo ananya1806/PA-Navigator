@@ -42,3 +42,27 @@ def test_coverage_carries_the_member_id_as_an_identifier() -> None:
     out = coverage_with_member_id(c)
     assert out["identifier"][0]["value"] == "MBR123" and out["identifier"][0]["type"]["coding"][0]["code"] == "MB"
     assert "identifier" not in c and coverage_with_member_id(out) == out
+
+
+def test_questionnaire_response_meets_the_dtr_profile() -> None:
+    """What Inferno's PAS client suite checks: qr-context (order + coverage), intendedUse, and an
+    information-origin on every answer that says how the answer came to be."""
+    from datetime import UTC, datetime
+
+    from navigator.pas.bundle import DTR, answer_origin, build_questionnaire_response
+
+    q = {"url": "http://example.org/Questionnaire/q", "version": "1", "item": [
+        {"linkId": "g", "type": "group",
+         "item": [{"linkId": "a", "type": "decimal"}, {"linkId": "b", "type": "boolean"}]}]}
+    qr = build_questionnaire_response(
+        qr_id="qr1", questionnaire=q, answers={"a": [{"valueDecimal": 86.0}], "b": [{"valueBoolean": True}]},
+        patient_ref="Patient/p1", author_ref="PractitionerRole/r1", coverage_ref="Coverage/c1",
+        now=datetime(2026, 12, 1, tzinfo=UTC), order_ref="DeviceRequest/o1",
+        origins={"a": answer_origin("cql", "verified"), "b": answer_origin("llm", "verified")})
+    ctx = [e["valueReference"]["reference"] for e in qr["extension"] if e["url"] == DTR + "qr-context"]
+    assert ctx == ["DeviceRequest/o1", "Coverage/c1"]
+    [use] = [e for e in qr["extension"] if e["url"] == DTR + "intendedUse"]
+    assert use["valueCodeableConcept"]["coding"][0]["code"] == "withpa"
+    origin = {i["linkId"]: i["answer"][0]["extension"][0]["extension"][0]["valueCode"] for i in qr["item"][0]["item"]}
+    assert origin == {"a": "auto", "b": "manual"}
+    assert answer_origin("cql", "edited") == "override"

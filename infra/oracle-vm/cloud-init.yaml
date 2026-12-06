@@ -1,0 +1,19 @@
+#cloud-config
+# Paste into "Initialization script" (cloud-init) when creating the Oracle Cloud VM:
+#   shape VM.Standard.A1.Flex (Always Free: up to 4 OCPU / 24 GB, arm64), image Canonical Ubuntu 24.04.
+# Installs Docker and opens 80/443 in the VM's own firewall (Oracle's Ubuntu images block them by
+# default; the VCN security list must also allow 80 and 443, see README.md).
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - rsync
+  - make
+  - iptables-persistent
+runcmd:
+  - usermod -aG docker ubuntu
+  - systemctl enable --now docker
+  - iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+  - iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+  - netfilter-persistent save
+  - mkdir -p /home/ubuntu/pa-navigator && chown ubuntu:ubuntu /home/ubuntu/pa-navigator

@@ -16,6 +16,7 @@ from typing import Annotated, Any, Literal
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
@@ -94,6 +95,15 @@ class Services:
         return out
 
 
+def fhir_ack(status: str) -> JSONResponse:
+    """Reply to the EHR's rest-hook as a FHIR server would. HAPI parses the reply to its PUT as a FHIR
+    resource; anything else counts as a failed delivery, which it retries for a minute while holding
+    one of its few delivery threads (Phase 6 findings). Our status rides in `diagnostics`."""
+    return JSONResponse({"resourceType": "OperationOutcome",
+                         "issue": [{"severity": "information", "code": "informational", "diagnostics": status}]},
+                        media_type="application/fhir+json")
+
+
 def create_app(factory: sessionmaker[Session] | None = None, settings: Settings | None = None, *,
                ehr: FhirClient | None = None, verifier: TokenVerifier | None = None,
                policy: Policy | None = None) -> FastAPI:
@@ -101,7 +111,8 @@ def create_app(factory: sessionmaker[Session] | None = None, settings: Settings 
     _settings = settings or get_settings()
     svc = Services(factory or session_factory(), _settings,
                    ehr if ehr is not None else FhirClient(_settings.ehr_base_url, _settings.http_timeout_seconds),
-                   verifier or TokenVerifier(_settings.oidc_issuer, _settings.oidc_audience),
+                   verifier or TokenVerifier(_settings.oidc_issuer, _settings.oidc_audience,
+                                             internal_url=_settings.oidc_internal_url),
                    policy or default_policy())
     app.state.services = svc
     app.add_middleware(SessionMiddleware, secret_key=_settings.console_session_secret.get_secret_value(),
@@ -135,15 +146,15 @@ def create_app(factory: sessionmaker[Session] | None = None, settings: Settings 
         return {"status": "ok"}
 
     @app.post("/webhooks/ehr", dependencies=[Depends(require_secret)])
-    def ehr_ping() -> dict[str, str]:
+    def ehr_ping() -> JSONResponse:
         # HAPI sends a bodiless POST when a subscription has no payload, and on handshake.
-        return {"status": "ignored"}
+        return fhir_ack("ignored")
 
     @app.put("/webhooks/ehr/{resource_type}/{resource_id}", dependencies=[Depends(require_secret)])
     @app.post("/webhooks/ehr/{resource_type}/{resource_id}", dependencies=[Depends(require_secret)])
-    async def ehr_notification(resource_type: str, resource_id: str, request: Request) -> dict[str, Any]:
+    async def ehr_notification(resource_type: str, resource_id: str, request: Request) -> JSONResponse:
         if resource_type not in SUPPORTED_TYPES:
-            return {"status": "ignored", "reason": f"unsupported type {resource_type}"}
+            return fhir_ack(f"ignored: unsupported type {resource_type}")
         if not resource_id.replace("-", "").replace(".", "").isalnum() or len(resource_id) > 64:
             raise HTTPException(status_code=400, detail="invalid resource id")
         version = None
@@ -159,7 +170,7 @@ def create_app(factory: sessionmaker[Session] | None = None, settings: Settings 
         with _factory() as s, s.begin():
             inserted = outbox.enqueue(s, TOPIC_ORDER_CHANGED, {"resourceType": resource_type, "id": resource_id,
                                                                "versionHint": version}, dedupe_key=dedupe)
-        return {"status": "queued" if inserted else "duplicate"}
+        return fhir_ack("queued" if inserted else "duplicate")
 
     @app.post("/webhooks/payer", dependencies=[Depends(require_payer_secret)])
     async def payer_notification(request: Request) -> dict[str, Any]:

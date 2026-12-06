@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     # --- People (Phase 4): Keycloak OIDC. The API trusts access tokens from this issuer with this audience.
     oidc_issuer: str = "http://localhost:8180/realms/pa-navigator"
     oidc_audience: str = "pa-navigator"
+    # Where this process reaches Keycloak server-to-server (signing keys, code exchange). Defaults to the
+    # issuer; in Docker the browser uses localhost:8180 while containers use http://keycloak:8180/...
+    oidc_internal_url: str | None = None
     oidc_client_id: str = "pa-console"
     oidc_client_secret: SecretStr = SecretStr("")  # must match the pa-console client in infra/keycloak
     console_base_url: str = "http://localhost:8000"

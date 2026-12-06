@@ -28,6 +28,16 @@ def main() -> None:
         "channel": {"type": "rest-hook", "endpoint": args.endpoint, "payload": "application/fhir+json",
                     "header": [f"X-Webhook-Secret: {s.webhook_secret}"]},
     }
+    try:
+        live = ehr.read("Subscription", SUB_ID)
+    except Exception:
+        live = {}
+    same = all(live.get(k) == sub[k] for k in ("criteria", "channel"))
+    if live.get("status") == "active" and same:
+        # Re-sending it would reset it to "requested" and make HAPI rebuild the delivery channel,
+        # dropping any notification in between (Phase 6 findings).
+        print(f"Subscription/{SUB_ID} already active -> {args.endpoint}")
+        return
     ehr.put(sub)
     for _ in range(30):
         status = ehr.read("Subscription", SUB_ID).get("status")

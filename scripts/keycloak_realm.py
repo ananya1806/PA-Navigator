@@ -4,7 +4,9 @@ The template (infra/keycloak/realm.template.json) holds placeholders, never cred
 writes infra/keycloak/pa-navigator-realm.json (git-ignored, owner-only) with a random password per
 synthetic test user and a random console client secret, and puts that secret into .env as
 NAV_OIDC_CLIENT_SECRET (creating .env from .env.example if needed). Idempotent: an existing realm file
-is kept, so the passwords don't change under a running Keycloak.
+is kept, so the passwords don't change under a running Keycloak. CONSOLE_BASE_URL (default
+http://localhost:8000) sets where Keycloak may send the browser back after login: the hosted demo
+passes its public https address.
 
 Usage: uv run python scripts/keycloak_realm.py      (make up-auth runs it)
 """
@@ -41,7 +43,8 @@ def main() -> None:
         realm = json.loads(REALM.read_text())
         print(f"keeping {REALM.relative_to(ROOT)} (delete it to rotate the credentials)")
     else:
-        text = TEMPLATE.read_text().replace("${CONSOLE_CLIENT_SECRET}", secret())
+        base = os.environ.get("CONSOLE_BASE_URL", "http://localhost:8000").rstrip("/")
+        text = TEMPLATE.read_text().replace("${CONSOLE_CLIENT_SECRET}", secret()).replace("${CONSOLE_BASE_URL}", base)
         text = re.sub(r"\$\{PASSWORD:[^}]+\}", lambda _m: secret(), text)
         realm = json.loads(text)
         REALM.write_text(json.dumps(realm, indent=2) + "\n")

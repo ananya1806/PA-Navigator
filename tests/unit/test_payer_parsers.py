@@ -104,3 +104,23 @@ def test_absent_pa_needed_is_no_auth_only_under_the_payer_profile() -> None:
         if e["url"] == "pa-needed":
             e["url"] = "dropped"
     assert parse_crd_response(with_q, profile="davinci-br-payer").requirement == "unknown"
+
+
+def test_claim_response_identifying_our_key_by_identifier_is_ours() -> None:
+    """Inferno's simulated payer echoes our key as ClaimResponse.identifier, not as the item trace."""
+    from navigator.payer.pas import parse_claim_response
+
+    pas = "http://hl7.org/fhir/us/davinci-pas/StructureDefinition/"
+    a1 = {"system": "https://codesystem.x12.org/005010/306", "code": "A1", "display": "Certified in total"}
+
+    def bundle(identifier: str) -> dict:
+        action = {"url": pas + "extension-reviewAction", "extension": [
+            {"url": pas + "extension-reviewActionCode", "valueCodeableConcept": {"coding": [a1]}}]}
+        cr = {"resourceType": "ClaimResponse", "id": "cr1", "identifier": [{"value": identifier}],
+              "item": [{"itemSequence": 1, "adjudication": [{"extension": [action]}]}]}
+        return {"resourceType": "Bundle", "entry": [{"resource": cr}]}
+
+    ours = parse_claim_response(bundle("key-123"), "key-123", "x12")
+    assert ours.matched and ours.review_action == "A1"
+    theirs = parse_claim_response(bundle("someone-elses-key"), "key-123", "x12")
+    assert not theirs.matched and theirs.review_action is None

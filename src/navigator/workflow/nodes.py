@@ -57,7 +57,7 @@ from navigator.gateway.policy import PermissionDenied
 from navigator.gateway.tools import Scope, ToolGateway
 from navigator.governance import autonomy_mode
 from navigator.llm.gateway import LlmGateway
-from navigator.pas.bundle import build_pas_bundle, build_questionnaire_response, idempotency_key
+from navigator.pas.bundle import answer_origin, build_pas_bundle, build_questionnaire_response, idempotency_key
 from navigator.pas.validate import validate_bundle
 from navigator.payer.crd import CrdClient, build_order_sign_request, parse_crd_response
 from navigator.payer.dtr import DtrClient, build_package_request, parse_package
@@ -666,8 +666,10 @@ def assemble(d: Deps, case_id: uuid.UUID) -> None:
         if case.status != S.DRAFT_READY:
             return
         q_url, pkg = _package(s, case_id)
-        answers = {a.link_id: a.answer for a in s.execute(
-            select(Answer).where(Answer.case_id == case_id, Answer.status.in_(("verified", "edited")))).scalars()}
+        rows = s.execute(select(Answer).where(Answer.case_id == case_id,
+                                              Answer.status.in_(("verified", "edited")))).scalars().all()
+        answers = {a.link_id: a.answer for a in rows}
+        origins = {a.link_id: answer_origin(a.method, a.status) for a in rows}
         version = (s.execute(select(func.max(PasBundle.version)).where(PasBundle.case_id == case_id)).scalar() or 0) + 1
         order_ref, cov_ref, payer_ref = case.order_ref, str(case.coverage_ref), case.payer_id
         service_code, expedited = case.service_code, case.priority == "expedited"
@@ -682,7 +684,8 @@ def assemble(d: Deps, case_id: uuid.UUID) -> None:
     key = idempotency_key(case_id, version)
     qr = build_questionnaire_response(
         qr_id=f"qr-{key[:8]}-v{version}", questionnaire=pkg.questionnaire, answers=answers,
-        patient_ref=patient["resourceType"] + "/" + patient["id"], author_ref=role_ref, coverage_ref=cov_ref, now=now)
+        patient_ref=patient["resourceType"] + "/" + patient["id"], author_ref=role_ref, coverage_ref=cov_ref, now=now,
+        order_ref=order_ref, origins=origins)
     bundle = build_pas_bundle(
         case_id=case_id, version=version, base_url=d.settings.ehr_base_url, now=now, order=order,
         patient=patient, coverage=d.ehr.read_ref(cov_ref),

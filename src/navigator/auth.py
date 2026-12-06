@@ -56,10 +56,12 @@ class TokenVerifier:
     endpoint (cached by PyJWKClient) or, in tests, from a resolver."""
 
     def __init__(self, issuer: str, audience: str,
-                 key_for: Callable[[str], Any] | None = None, leeway_seconds: int = 30) -> None:
+                 key_for: Callable[[str], Any] | None = None, leeway_seconds: int = 30,
+                 internal_url: str | None = None) -> None:
         self.issuer, self.audience, self.leeway = issuer, audience, leeway_seconds
         if key_for is None:
-            client = jwt.PyJWKClient(f"{issuer}/protocol/openid-connect/certs", cache_keys=True, lifespan=600)
+            base = (internal_url or issuer).rstrip("/")
+            client = jwt.PyJWKClient(f"{base}/protocol/openid-connect/certs", cache_keys=True, lifespan=600)
             key_for = lambda token: client.get_signing_key_from_jwt(token).key  # noqa: E731
         self.key_for = key_for
 

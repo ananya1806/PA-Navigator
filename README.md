@@ -2,31 +2,75 @@
 
 A provider-side **prior authorization** agent built on the HL7 Da Vinci standards
 (CRD → DTR → PAS). When a clinician signs an order for home oxygen (HCPCS E0424), PA Navigator finds
-out whether the payer needs prior authorization, gathers the documentation the payer asks for from the
-patient's record, drafts the request for a human to approve, submits it, and tracks the decision.
+out whether the payer needs prior authorization, fills the payer's questionnaire from the patient's
+record, drafts the request for a person to approve, submits it, and tracks the decision.
 
-Deterministic code owns the workflow; LLMs do 4 of 17 steps and every one is checked
-([ADR 0001](docs/adr/0001-workflow-first.md)). All data is synthetic (Synthea).
+Deterministic code owns the workflow. Language models (Gemini) do 4 of its 17 steps, and every one of
+their outputs is checked against the source before anything relies on it
+([ADR 0001](docs/adr/0001-workflow-first.md)). All data is synthetic.
 
-- Design: [docs/implementation-plan.md](docs/implementation-plan.md)
-- Terms and the encoded coverage criteria: [docs/glossary.md](docs/glossary.md)
-- What we checked against the real reference payer before building: [docs/phase0-findings.md](docs/phase0-findings.md)
-- What building the CRD → DTR → PAS spine taught us: [docs/phase2-findings.md](docs/phase2-findings.md)
-- The LLM roles, their fences and the golden set: [docs/phase3-findings.md](docs/phase3-findings.md)
-- Cedar policies, Keycloak, the reviewer console and tracing: [docs/phase4-findings.md](docs/phase4-findings.md)
-- Evaluation, adversarial suites, chaos and the appeal drafter: [docs/phase5-findings.md](docs/phase5-findings.md);
-  the latest numbers: [docs/evals/phase5-report.md](docs/evals/phase5-report.md)
-- Decisions: [docs/adr/](docs/adr/)
+**Results** ([full report](docs/evals/phase5-report.md)): 40/40 golden cases on live Gemini, 0 safety
+violations, 100% of submitted answers grounded in verified evidence, no prompt injection succeeded
+(5 golden cases on live Gemini, 10 disguises against a deliberately hijacked model), and every chaos scenario (payer outage, lost submit response, worker killed
+mid-case, model rate limits, duplicate notifications, chart changed after approval) recovers with
+nothing done twice.
 
-## Quickstart
+## Try it
 
-Needs Docker, [uv](https://docs.astral.sh/uv/) and Java (for Synthea, only when regenerating patients).
+You need **Docker Desktop with 5 GB of memory** (Settings → Resources), `git` and `make`. Nothing
+else: no Python, Java or API key.
 
 ```bash
-cp .env.example .env          # then set NAV_WEBHOOK_SECRET (and an LLM key, see below)
+git clone https://github.com/ananya1806/PA-Navigator.git
+cd PA-Navigator
+make demo-lite
+```
+
+The first run builds the Navigator image and starts everything (Postgres, a HAPI FHIR EHR, the HL7 Da
+Vinci reference payer, the CQL engine, Keycloak, and the Navigator's API, worker and Commit Service),
+about 5–10 minutes. It then loads 40 synthetic patients and signs six demo orders in the EHR.
+
+Open **http://localhost:8000/console** and sign in as **`dr.lee`** (a clinician). The passwords for
+the synthetic users were generated on your machine into `infra/keycloak/pa-navigator-realm.json`.
+Within a minute the queue shows:
+
+| Order | What it shows |
+|---|---|
+| demo-01 | Group I at rest, drafted from the chart. Approve it: the Commit Service submits, the payer certifies (A1) |
+| demo-06 | Group II: the edema finding is only in the note, so the AI-proposed answer needs your acknowledgement, highlighted in context |
+| demo-09 | SpO2 94% doesn't qualify: the draft says so honestly; nothing is invented to make it qualify |
+| demo-12 | The note (86%) contradicts the chart (92%): escalated to a person, side by side |
+| demo-13 | Portable oxygen (E0431): no prior authorization needed, closed automatically |
+| demo-14 | A note with a prompt injection: flagged, and the value it tried to plant rejected |
+
+Also try `audrey.audit` (the audit log, with its hash chain verified), `ada.admin` (the kill switch),
+and approving a case as `ada.admin` (refused: admins can't approve). Stop with `make demo-down`.
+
+The demo uses a rule-based stand-in for the models, so it needs no key. To use Gemini, put
+`NAV_GEMINI_API_KEY` in `.env` and change `NAV_LLM_ROUTES` in `docker-compose.yml`.
+
+## Read more
+
+- How it fits together: [docs/architecture.md](docs/architecture.md) ·
+  [threat model](docs/threat-model.md) · [agent card](docs/agent-card.md) · [decisions (ADRs)](docs/adr/)
+- The design and build plan: [docs/implementation-plan.md](docs/implementation-plan.md);
+  terms and the encoded coverage criteria: [docs/glossary.md](docs/glossary.md)
+- What each phase found, against the real reference payer:
+  [0 spikes](docs/phase0-findings.md) · [2 the CRD → DTR → PAS spine](docs/phase2-findings.md) ·
+  [3 the LLM roles](docs/phase3-findings.md) · [4 Cedar, Keycloak, console](docs/phase4-findings.md) ·
+  [5 evaluation and chaos](docs/phase5-findings.md) · [6 conformance and release](docs/phase6-findings.md)
+
+## Develop
+
+
+To work on the code, run the Navigator on the host and the services in Docker. Needs Docker,
+[uv](https://docs.astral.sh/uv/), and Java only to regenerate Synthea patients or recompile the payer CQL.
+
+```bash
+cp .env.example .env          # then add an LLM key if you have one (see below)
 uv sync
 make up-payer                 # Postgres, HAPI EHR (:8080), Da Vinci br-payer (:8081)
-make up-auth                  # Keycloak (:8180) for console login; test users in infra/keycloak/
+make up-auth                  # Keycloak (:8180): generates this machine's test users and secrets
 make migrate
 make data golden-data         # synthetic COPD patients, scenario overlays, the 15 golden-set patients
 make load-module              # publish our NCD 240.2 payer module to br-payer (again after a payer restart)
@@ -128,4 +172,27 @@ tests/        unit, DB and in-process workflow tests against recorded payer fixt
 | 3. The agents (real LLM roles, our oxygen-policy payer module) | done: 15/15 golden cases on live Gemini |
 | 4. Governance + reviewer console | done: console happy path via Keycloak; Cedar denies an agent's submit |
 | 5. Robustness + evaluation | done: 40-case eval with every metric, adversarial suites, 7 chaos scenarios, appeal drafter |
-| 6. Conformance + release | next |
+| 6. Conformance + release | done: `make demo-lite` verified from a clean clone, ONC Inferno PAS client run, release docs ([findings](docs/phase6-findings.md)). Hosted demo files ready, not yet deployed |
+
+## Production path
+
+What would change to run this for a real clinic, in order of necessity:
+
+1. **A model under a BAA with zero data retention.** Free Gemini tiers may train on inputs, which is
+   why only pseudonymised synthetic text is sent. A paid model under a business associate agreement
+   is a route change in `NAV_LLM_ROUTES`; the PHI gate and pseudonymiser stay, as defence in depth.
+2. **Authenticated integrations.** SMART Backend Services (or UDAP) to the EHR, and OAuth client
+   credentials or UDAP/FAST to each payer, with the payer credential held only by the Commit Service.
+   Plus a periodic reconciliation sweep of new orders: a subscription is a best-effort push, and the
+   reference EHR was seen dropping notifications (Phase 6 findings).
+3. **A secrets manager and TLS everywhere**, including service-to-service, instead of `.env` and a
+   private Docker network.
+4. **Real payers.** Each payer is a profile (review-action codes, CRD quirks, `$inquire` matching,
+   notifications), learned the way the findings above learned br-payer's, with a contract test each.
+5. **More services.** E0424 home oxygen is one rule set; each new service needs its criteria, golden
+   cases and a parity test against the payer's logic.
+6. **Operations.** Postgres with backups and point-in-time recovery, the worker scaled horizontally
+   (the outbox already allows it), alerting on escalations, parked cases and dead letters, and the live
+   pass^3 evaluation as a release gate.
+
+See the [threat model](docs/threat-model.md) for what is and isn't covered today.

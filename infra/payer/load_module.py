@@ -15,9 +15,11 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +41,34 @@ def compile_elm(module_dir: Path, out: Path) -> None:
     if common.exists():  # the payer's own helper libraries, so the rule compiles exactly as it will there
         args.append(str(common))
     subprocess.run(args, check=True)
+
+
+def sources_hash(module_dir: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    for f in sorted(module_dir.glob("*.cql")):
+        h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def elm_for(module_dir: Path, force_compile: bool) -> Path:
+    """The compiled ELM for this module's CQL. The repo carries it (elm/, with the hash of the CQL it
+    was compiled from), so loading needs no Java toolchain. If the CQL changed, or --compile is given,
+    compile with the payer's own translator (scripts/cqlc.sh: needs Docker and a JDK) and refresh the
+    committed copy."""
+    committed = module_dir / "elm"
+    stamp = committed / "sources.sha256"
+    current = sources_hash(module_dir)
+    if not force_compile and stamp.exists() and stamp.read_text().strip() == current:
+        return committed
+    out = ROOT / ".cache" / "elm" / module_dir.name
+    compile_elm(module_dir, out)
+    committed.mkdir(exist_ok=True)
+    for cql in module_dir.glob("*.cql"):
+        (committed / f"{cql.stem}.json").write_text((out / f"{cql.stem}.json").read_text())
+    stamp.write_text(current + "\n")
+    print(f"compiled ELM refreshed in {committed.relative_to(ROOT)} (commit it with the CQL)")
+    return committed
 
 
 def cql_version(cql: str) -> str:
@@ -100,15 +130,15 @@ def content_of(lib: dict[str, Any]) -> dict[str, str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--payer", default="http://localhost:8081")
+    ap.add_argument("--payer", default=os.environ.get("NAV_PAYER_BASE_URL", "http://localhost:8081"))
     ap.add_argument("--module", default="HomeOxygenMedicare")
+    ap.add_argument("--compile", action="store_true", help="recompile the CQL even if the committed ELM is current")
     args = ap.parse_args()
 
     module_dir = ROOT / "infra" / "payer" / args.module
     manifest = json.loads((module_dir / "module.json").read_text())
     version = manifest["version"]
-    elm_dir = ROOT / ".cache" / "elm" / args.module
-    compile_elm(module_dir, elm_dir)
+    elm_dir = elm_for(module_dir, args.compile)
 
     resources: list[dict[str, Any]] = []
     canon: dict[str, str] = {}
@@ -139,7 +169,13 @@ def main() -> None:
                 raise SystemExit(f"Library {r['id']} is already published with different content. "
                                  f"Bump the version in module.json and in the CQL header.")
         for r in resources:
-            resp = http.put(f"{base}/{r['resourceType']}/{r['id']}", content=json.dumps(r))
+            # A payer that has just started may still be loading its own content: HAPI then answers a PUT
+            # with 409 (client-assigned ID constraint) or 5xx. Found on a fresh machine (Phase 6); retry.
+            for attempt in range(6):
+                resp = http.put(f"{base}/{r['resourceType']}/{r['id']}", content=json.dumps(r))
+                if resp.status_code not in (409, 500, 502, 503):
+                    break
+                time.sleep(5 * (attempt + 1))
             if resp.status_code >= 300:
                 raise SystemExit(f"PUT {r['resourceType']}/{r['id']} -> {resp.status_code}: {resp.text[:400]}")
             print(f"published {r['resourceType']}/{r['id']}")

@@ -5,6 +5,7 @@ Usage: uv run python scripts/load_golden.py [--ehr http://localhost:8080/fhir]
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from navigator.fhir.client import FhirAdminClient  # noqa: E402
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ehr", default="http://localhost:8080/fhir")
+    ap.add_argument("--ehr", default=os.environ.get("NAV_EHR_BASE_URL", "http://localhost:8080/fhir"))
     args = ap.parse_args()
     ehr = FhirAdminClient(args.ehr, timeout=120)
     put_all(ehr, shared_resources())

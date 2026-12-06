@@ -1,0 +1,15 @@
+.git
+.env
+.venv
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.hypothesis
+.cache
+.verify-logs
+data/synthea
+infra/cql-sidecar/node_modules
+infra/keycloak/pa-navigator-realm.json
+evals/golden/results
+evals/chaos

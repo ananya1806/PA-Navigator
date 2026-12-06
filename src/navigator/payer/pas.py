@@ -101,7 +101,11 @@ def parse_claim_response(bundle: dict[str, Any], expected_trace: str, profile: s
                                     actions.append(normalize_review_action(c["code"], c.get("display"), profile))
                         elif sub.get("url") == "number" and sub.get("valueString"):
                             review_number = sub["valueString"]  # the payer's authorization number
-        if expected_trace in traces:
+        # Ours if our key comes back, as the item trace (br-payer) or as the ClaimResponse identifier
+        # (Inferno's simulated payer). The key is a UUID unique to one bundle version, so either is
+        # unambiguous; anything else (e.g. $inquire's query-by-example returning another claim) is not ours.
+        echoed = {str(i.get("value")) for i in cr.get("identifier", []) or [] if i.get("value")}
+        if expected_trace in traces or expected_trace in echoed:
             # Any untrusted code makes the whole decision unrecognised (fail closed).
             known = [a for a in actions if a is not None]
             action = max(known, key=SEVERITY.__getitem__) if known and len(known) == len(actions) else None

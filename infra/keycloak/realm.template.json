@@ -43,14 +43,14 @@
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://localhost:8000/console/callback"
+        "${CONSOLE_BASE_URL}/console/callback"
       ],
       "webOrigins": [
-        "http://localhost:8000"
+        "${CONSOLE_BASE_URL}"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:8000/console"
+        "post.logout.redirect.uris": "${CONSOLE_BASE_URL}/console"
       },
       "protocolMappers": [
         {

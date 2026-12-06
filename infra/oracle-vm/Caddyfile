@@ -1,0 +1,25 @@
+# Hosted demo: HTTPS (automatic certificate for DEMO_HOST), basic auth in front of everything, then
+# Keycloak's pages and the Navigator console under one address.
+{$DEMO_HOST} {
+	basic_auth {
+		{$DEMO_USER} {$DEMO_PASSWORD_HASH}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	# Keycloak: the login pages and their assets. The browser's Basic credentials stay at the edge.
+	@keycloak path /realms/* /resources/* /js/*
+	reverse_proxy @keycloak keycloak:8180 {
+		header_up -Authorization
+	}
+
+	redir / /console 302
+	reverse_proxy navigator-api:8000 {
+		header_up -Authorization
+	}
+}

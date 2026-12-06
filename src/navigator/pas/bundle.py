@@ -26,18 +26,59 @@ def idempotency_key(case_id: uuid.UUID, version: int) -> str:
     return str(uuid.uuid5(NAMESPACE, f"{case_id}:{version}"))
 
 
+DTR = "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/"
+ORIGIN_SYSTEM = "http://hl7.org/fhir/us/davinci-dtr/CodeSystem/temp"       # auto | override | manual
+# CRD 2.2.1 moved the document-reason codes here (from CodeSystem/temp); Inferno validates against it.
+DOC_REASON_SYSTEM = "http://hl7.org/fhir/us/davinci-crd/CodeSystem/coverage-information-codes"
+
+
+def answer_origin(method: str, status: str) -> str:
+    """DTR information-origin for one answer. `auto`: filled by the payer's CQL and unchanged.
+    `override`: CQL-filled, then changed by a person. `manual`: everything else, including answers our
+    models drafted from notes: a clinician reviewed them (decisive ones individually) and attested to
+    the bundle. DTR has no code for "drafted by software from free text"; manual is the closest."""
+    if method == "cql":
+        return "override" if status == "edited" else "auto"
+    return "manual"
+
+
+def _with_origin(items: list[dict[str, Any]], origins: dict[str, str]) -> list[dict[str, Any]]:
+    out = []
+    for it in items:
+        it = dict(it)
+        if "item" in it:
+            it["item"] = _with_origin(it["item"], origins)
+        if "answer" in it:
+            source = origins.get(it["linkId"], "manual")
+            it["answer"] = [{**a, "extension": [*a.get("extension", []), {
+                "url": DTR + "information-origin",
+                "extension": [{"url": "source", "valueCode": source}]}]} for a in it["answer"]]
+        out.append(it)
+    return out
+
+
 def build_questionnaire_response(*, qr_id: str, questionnaire: dict[str, Any], answers: dict[str, list[dict[str, Any]]],
-                                 patient_ref: str, author_ref: str, coverage_ref: str, now: datetime) -> dict[str, Any]:
+                                 patient_ref: str, author_ref: str, coverage_ref: str, now: datetime,
+                                 order_ref: str | None = None,
+                                 origins: dict[str, str] | None = None) -> dict[str, Any]:
+    """A DTR QuestionnaireResponse (dtr-questionnaireresponse): what it answers (qr-context: the order
+    and the coverage), why (intendedUse: include with the PA request), and where each answer came from
+    (information-origin). Inferno's PAS client suite (Phase 6) found the first version had none of the
+    three."""
     canonical = questionnaire["url"] + (f"|{questionnaire['version']}" if questionnaire.get("version") else "")
+    context = [r for r in (order_ref, coverage_ref) if r]
     return {
         "resourceType": "QuestionnaireResponse", "id": qr_id,
-        "meta": {"profile": ["http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/dtr-questionnaireresponse"]},
-        "extension": [{"url": "http://hl7.org/fhir/us/davinci-dtr/StructureDefinition/qr-coverage",
-                       "valueReference": {"reference": coverage_ref}}],
+        "meta": {"profile": [DTR + "dtr-questionnaireresponse"]},
+        "extension": [
+            *({"url": DTR + "qr-context", "valueReference": {"reference": r}} for r in context),
+            {"url": DTR + "intendedUse", "valueCodeableConcept": {"coding": [
+                {"system": DOC_REASON_SYSTEM, "code": "withpa", "display": "Include in prior authorization"}]}},
+        ],
         "questionnaire": canonical, "status": "completed",
         "subject": {"reference": patient_ref}, "authored": now.isoformat(timespec="seconds"),
         "author": {"reference": author_ref},
-        "item": build_response_items(questionnaire.get("item", []), answers),
+        "item": _with_origin(build_response_items(questionnaire.get("item", []), answers), origins or {}),
     }
 
 

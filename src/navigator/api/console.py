@@ -102,7 +102,8 @@ def callback(request: Request, code: str = "", state: str = "", error: str = "")
         return _render(request, "error.html", None, status=400,
                        message=f"Sign-in failed ({error or 'state mismatch'}). Try again.")
     try:
-        r = svc.http.post(_endpoint(request, "token"), data={
+        internal = (s.oidc_internal_url or s.oidc_issuer).rstrip("/")
+        r = svc.http.post(f"{internal}/protocol/openid-connect/token", data={
             "grant_type": "authorization_code", "code": code, "client_id": s.oidc_client_id,
             "client_secret": s.oidc_client_secret.get_secret_value(),
             "redirect_uri": f"{s.console_base_url}/console/callback", "code_verifier": pending["verifier"]})

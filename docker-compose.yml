@@ -3,7 +3,34 @@
 #   payer      + br-payer              -> dev-full
 #   auth       + keycloak              -> console login (Phase 4)
 #   chaos      + toxiproxy             -> fault injection between Navigator and the payer (Phase 5)
+#   demo       everything, the Navigator too, in Docker -> `make demo-lite` (Phase 6)
 name: pa-navigator
+
+# The Navigator's own containers (demo profile): one image, three long-running roles and a setup job.
+x-navigator: &navigator
+  build: .
+  image: pa-navigator:local
+  profiles: ["demo"]
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    NAV_DATABASE_URL: postgresql+psycopg://navigator:navigator@postgres:5432/navigator
+    NAV_EHR_BASE_URL: http://ehr:8080/fhir
+    NAV_PAYER_BASE_URL: http://br-payer:8081
+    NAV_CQL_SIDECAR_URL: http://cql-sidecar:8090
+    NAV_PUBLIC_BASE_URL: http://navigator-api:8000
+    NAV_OIDC_INTERNAL_URL: http://keycloak:8180/realms/pa-navigator
+    # The rule-based stand-in model: the demo needs no API key. To use Gemini instead, put
+    # NAV_GEMINI_API_KEY in .env and change this to {"default": ["gemini/gemini-3.5-flash"]}.
+    NAV_LLM_ROUTES: '{"default": ["offline/rules-v1"]}'
+  mem_limit: 384m
+
+# The long-running roles start only once the schema exists (on a fresh machine nothing is migrated yet).
+x-after-migrate: &after-migrate
+  depends_on:
+    postgres: {condition: service_healthy}
+    navigator-migrate: {condition: service_completed_successfully}
 
 services:
   postgres:
@@ -41,7 +68,7 @@ services:
     healthcheck: {disable: true}  # distroless image: no shell or wget; scripts poll /fhir/metadata
 
   br-payer:
-    profiles: ["payer"]
+    profiles: ["payer", "demo"]
     # HL7 Da Vinci Burden Reduction payer RI (CRD 2.2.1 / DTR 2.2.0 / PAS 2.2.1), pinned by digest.
     image: hlseven/davinci-br-payer@sha256:6074aebc39929a00cf93c1efa28c227eb46aab2418afa208eb293133cb150d8c
     ports: ["8081:8081"]
@@ -56,7 +83,7 @@ services:
     mem_limit: 1600m
 
   cql-sidecar:
-    profiles: ["cql"]
+    profiles: ["cql", "demo"]
     build: ./infra/cql-sidecar
     # Published on loopback only, for the worker running on the host. In a deployed setup the worker
     # and sidecar share an internal network and the sidecar has no route anywhere else.
@@ -65,11 +92,13 @@ services:
     mem_limit: 256m
 
   keycloak:
-    profiles: ["auth"]
+    profiles: ["auth", "demo"]
     # Identity for people (reviewers, admins, auditors). Dev mode with an imported realm; data is in
     # memory, so a restart re-imports infra/keycloak/pa-navigator-realm.json from scratch.
     image: quay.io/keycloak/keycloak:26.4
-    command: ["start-dev", "--import-realm", "--http-port=8180", "--hostname=http://localhost:8180"]
+    # Tokens name localhost:8180 as issuer (what the browser uses); containers may call it as keycloak:8180.
+    command: ["start-dev", "--import-realm", "--http-port=8180", "--hostname=http://localhost:8180",
+              "--hostname-backchannel-dynamic=true"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
@@ -78,6 +107,38 @@ services:
     ports: ["127.0.0.1:8180:8180"]
     volumes: ["./infra/keycloak/pa-navigator-realm.json:/opt/keycloak/data/import/pa-navigator-realm.json:ro"]
     mem_limit: 512m
+
+  navigator-migrate:
+    # One-shot: apply the database migrations, then exit. Everything else waits for it.
+    <<: *navigator
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  navigator-api:
+    <<: [*navigator, *after-migrate]
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+
+  navigator-worker:
+    <<: [*navigator, *after-migrate]
+    command: ["python", "-m", "navigator.worker"]
+    restart: unless-stopped
+
+  navigator-commit:
+    # The only process that submits to the payer (ADR 0003, plan section 5.3).
+    <<: [*navigator, *after-migrate]
+    command: ["python", "-m", "navigator.commit"]
+    restart: unless-stopped
+
+  demo-setup:
+    # One-shot, run explicitly (`docker compose run`). Its own profile keeps `up -d` from starting a
+    # second copy alongside it: two setups at once re-register the subscription under each other.
+    <<: [*navigator, *after-migrate]
+    profiles: [setup]
+    command: ["python", "scripts/demo_setup.py"]
+    restart: "no"
 
   toxiproxy:
     profiles: ["chaos"]

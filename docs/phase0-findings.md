@@ -41,4 +41,4 @@ Findings that change the design:
 ## Still the project owner's decisions
 
 - Accounts: Oracle Cloud, Stedi, Google AI Studio, Groq, Langfuse (each needs your own sign-up).
-- Whether to accept the CMS Coverage API licence terms (AMA/ADA/AHA) to unlock LCD text.
+- ~~Whether to accept the CMS Coverage API licence terms (AMA/ADA/AHA) to unlock LCD text.~~ Decided in Phase 6: no. The CPT licence is personal and non-transferable, which a public repository and third-party model calls can't honour; the public-domain NCD is enough. See `data/policies/README.md`.

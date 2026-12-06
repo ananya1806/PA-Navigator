@@ -7,7 +7,8 @@ record, drafts the request for a person to approve, submits it, and tracks the d
 
 Deterministic code owns the workflow. Language models (Gemini) do 4 of its 17 steps, and every one of
 their outputs is checked against the source before anything relies on it
-([ADR 0001](docs/adr/0001-workflow-first.md)). All data is synthetic.
+([ADR 0001](docs/adr/0001-workflow-first.md)). All data is synthetic. The coverage policy is CMS's public-domain NCD 240.2
+(see [data/policies](data/policies/README.md)); no AMA-licensed CPT content is used.
 
 **Results** ([full report](docs/evals/phase5-report.md)): 40/40 golden cases on live Gemini, 0 safety
 violations, 100% of submitted answers grounded in verified evidence, no prompt injection succeeded

@@ -15,6 +15,7 @@ evals/golden/results/
 evals/chaos/*.json
 # Generated per machine from realm.template.json (scripts/keycloak_realm.py): holds credentials
 infra/keycloak/pa-navigator-realm.json
+infra/payer-auth/
 # Hosted demo's basic-auth password (written on the VM by infra/oracle-vm/up.sh)
 .demo-credentials
 # Inferno conformance runs (scripts/inferno_pas.py)

@@ -701,7 +701,7 @@ flowchart LR
 - Inferno Da Vinci client test kits (PAS, and CRD/DTR where applicable) on the Oracle VM against the Navigator; fix findings; save the report.
 - Deploy the `demo` profile on the Oracle VM (HTTPS via Caddy, basic auth, synthetic banner).
 - Docs: README quickstart, architecture diagrams, threat model, agent card, ADRs complete, "Production path" section (paid LLM with ZDR + BAA, SMART Backend Services/UDAP, multi-payer).
-- Record the demo video (§13).
+- ~~Record the demo video (§13).~~ Dropped: `make demo-lite` and its six demo orders take its place.
 - ✅ **Exit:** a stranger can clone the repo and bring up `make demo-lite` with one command and the README alone.
 
 ### Stretch backlog (after Phase 6, pick any)

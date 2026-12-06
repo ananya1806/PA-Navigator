@@ -39,10 +39,20 @@ Handler = Callable[[Session, dict[str, Any]], object]
 COMMIT_TOPICS = ["commit.submit"]  # owned by the Commit Service process, never claimed here
 
 
-def payer_http(settings: Settings) -> PayerHttp:
+def payer_http(settings: Settings, *, submitter: bool = False) -> PayerHttp:
+    """The payer client. Only the Commit Service (`submitter`) gets the payer credential (ADR 0003)."""
+    auth = None
+    if submitter and settings.payer_auth == "smart":
+        from pathlib import Path
+
+        from navigator.payer.smart import SmartBackendAuth, load_key
+
+        key, kid = load_key(Path(settings.payer_smart_key))
+        auth = SmartBackendAuth(f"{settings.payer_base_url.rstrip('/')}/fhir", settings.payer_client_id, key, kid,
+                                settings.payer_smart_scope)
     return PayerHttp(settings.payer_base_url, settings.http_timeout_seconds,
                      breaker=CircuitBreaker("payer", settings.payer_circuit_threshold,
-                                            settings.payer_circuit_cooldown_seconds))
+                                            settings.payer_circuit_cooldown_seconds), auth=auth)
 
 
 def build_handlers(settings: Settings, ehr: FhirClient,

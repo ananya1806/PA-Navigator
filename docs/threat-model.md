@@ -70,8 +70,10 @@ flowchart LR
 - **Transport security between services.** Local development uses plain HTTP on a private Docker
   network and loopback ports. The hosted demo terminates TLS at Caddy; service-to-service mTLS, and
   SMART Backend Services / UDAP to the EHR and payer, are production work.
-- **The payer connection is unauthenticated** (the reference payer has none). A real payer needs
-  OAuth client credentials or UDAP, held only by the Commit Service.
+- **Payer authentication is off against the reference payer** (it has none). SMART Backend Services is
+  built and verified against Inferno (`NAV_PAYER_AUTH=smart`): only the Commit Service loads the key,
+  so the process running the models can't present it. The `$inquire` poller in the worker doesn't
+  authenticate yet; a real payer needs a separate read-scoped credential for it. UDAP isn't built.
 - **Secrets** live in `.env` on the machine. Production uses a secrets manager.
 - **Denial of service on the API itself** (request flooding) has no rate limit beyond the webhook
   secret and authentication.

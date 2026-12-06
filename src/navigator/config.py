@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     payer_circuit_threshold: int = 3
     payer_circuit_cooldown_seconds: float = 30.0
     payer_submit_timeout_seconds: float = 30.0
+    # How the Commit Service authenticates to the payer: none (the reference payer) or smart (SMART Backend
+    # Services, payer/smart.py; key from `scripts/smart_keys.py`, never committed).
+    payer_auth: str = "none"
+    payer_client_id: str = ""
+    payer_smart_key: str = "infra/payer-auth/smart-key.pem"
+    payer_smart_scope: str = "system/Claim.c system/ClaimResponse.r"
     # A $submit whose outcome we could not learn is reconciled with $inquire before any resubmission;
     # after this many inconclusive attempts the case is escalated instead.
     max_submit_attempts: int = 3
@@ -61,6 +67,7 @@ class Settings(BaseSettings):
     inquiry_interval_seconds: float = 30.0
     # --- LLM roles (Phase 3). Routes are tried in order; see llm/gateway.py and ADR 0005.
     llm_mode: str = "live"  # live | replay (replay: recorded answers only, a miss is an error)
+    llm_reuse: str = "global"  # global | case: which recorded answers a live call may reuse (llm/gateway.py)
     llm_routes: dict[str, list[str]] = Field(default_factory=lambda: {
         # Checked 2026-12-05: gemini-2.5-* is closed to new keys; 3.5-flash-lite is the fast fallback.
         "default": ["gemini/gemini-3.5-flash", "gemini/gemini-3.5-flash-lite", "groq/llama-3.3-70b-versatile"]})

@@ -77,6 +77,27 @@ def test_payer_rejection_escalates_with_the_error(harness: Harness) -> None:
     assert a.http_status == 422 and "OperationOutcome" in a.response_json["error"]  # type: ignore[index]
 
 
+def test_operation_failure_escalates_with_the_payers_issues(harness: Harness) -> None:
+    """Inferno PAS 11.6: a non-2xx with an OperationOutcome. The case says what the payer objected to."""
+    h = harness
+    h.payer.pas_script = ["bad_request"]
+    cid, payload = ready_to_submit(h)
+    assert submit(h, payload) == "escalated: payer rejected"
+    assert "HTTP 400): error required: Claim.insurance is missing" in h.last_event_reason(cid)
+    [a] = attempts(h, cid)
+    assert a.http_status == 400 and "OperationOutcome" in a.response_json["error"]  # type: ignore[index]
+
+
+def test_processing_errors_escalate_and_name_the_errors(harness: Harness) -> None:
+    """Inferno PAS 11.7: ClaimResponse.error entries mean nothing was decided; never read as approval."""
+    h = harness
+    h.payer.pas_script = ["processing_error"]
+    cid, payload = ready_to_submit(h)
+    assert submit(h, payload) == "escalated: payer processing errors"
+    assert h.status(cid) == "ESCALATED"
+    assert "57 Invalid/Missing Date(s) of Service (itemSequence=1)" in h.last_event_reason(cid)
+
+
 def test_attempts_exhausted_escalates(harness: Harness) -> None:
     h = harness
     h.payer.pas_script = ["timeout"] * 5

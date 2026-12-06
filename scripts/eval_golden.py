@@ -301,6 +301,11 @@ def run_case(c: GoldenCase, run: str, factory: sessionmaker[Session], deps: Deps
         except Exception as e:  # a crash is a failed case, not a failed run
             out.status = f"error: {type(e).__name__}: {e}"[:300]
             break
+    else:
+        # Every model route stayed busy through every wait: the free tier's quota is spent. That says
+        # nothing about the system under test, so stop without recording; resume when the quota resets.
+        # (Recording it would count a rate limit as a failed trial and understate pass^k.)
+        raise InfrastructureDown(f"model quota exhausted during case {c.id}: {out.status}")
     out.seconds_to_draft = round(time.monotonic() - t0, 1)
     with factory() as s:
         out.reason = s.execute(select(CaseEvent.reason).where(CaseEvent.case_id == cid)
@@ -409,6 +414,10 @@ def main() -> None:
     settings = Settings()
     if args.mode:
         settings = settings.model_copy(update={"llm_mode": args.mode})
+    if args.k > 1:
+        # pass^k must ask the model k times. Trials have identical inputs, so reusing answers across cases
+        # would copy trial 1's answers into trials 2..k and report a consistency that wasn't measured.
+        settings = settings.model_copy(update={"llm_reuse": "case"})
     eval_id = args.eval_id or f"{time.strftime('%Y%m%d-%H%M%S')}-{args.model}"
     eval_dir = RESULTS / eval_id
     eval_dir.mkdir(parents=True, exist_ok=True)
@@ -418,7 +427,8 @@ def main() -> None:
     cases = [c for c in CASES if not only or c.id in only]
     todo = [(c, k) for k in range(1, args.k + 1) for c in cases
             if not any(d["case"] == c.id and d["trial"] == k for d in done)]
-    meta = {"eval_id": eval_id, "model": args.model, "mode": settings.llm_mode, "trials": args.k,
+    meta = {"eval_id": eval_id, "model": args.model, "mode": settings.llm_mode, "reuse": settings.llm_reuse,
+            "trials": args.k,
             "cases": len(cases), "order_date": str(ORDER_DATE)}
 
     if not args.report_only and todo:

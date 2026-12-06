@@ -7,7 +7,7 @@ The request and Inferno's response are saved under evals/inferno/ as evidence.
 
 Usage:
   uv run python scripts/inferno_pas.py --inferno https://inferno.healthit.gov/suites/custom/<suite>/<session> \\
-      --case 01 [--model rules]
+      --case 01 [--model rules] [--smart-client-id <id>]   # SMART sessions: --inferno .../custom/<suite>
 """
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ from navigator.errors import CaseBusy  # noqa: E402
 from navigator.fhir.client import FhirAdminClient  # noqa: E402
 from navigator.payer.http import PayerHttp  # noqa: E402
 from navigator.payer.pas import PasClient  # noqa: E402
+from navigator.payer.smart import SmartBackendAuth, load_key  # noqa: E402
 from navigator.review import ATTESTATION, decide, required_acks  # noqa: E402
 from navigator.workflow.runner import CaseRunner  # noqa: E402
 from navigator.workflow.transitions import latest_bundle  # noqa: E402
@@ -44,6 +45,8 @@ def main() -> None:
     ap.add_argument("--inferno", required=True, help="Inferno session base URL (without /fhir)")
     ap.add_argument("--case", default="01")
     ap.add_argument("--model", choices=["live", "rules"], default="rules")
+    ap.add_argument("--smart-client-id", default=None,
+                    help="authenticate with SMART Backend Services as this client (key: scripts/smart_keys.py)")
     args = ap.parse_args()
 
     settings = Settings()
@@ -71,7 +74,12 @@ def main() -> None:
             payload = s.execute(text("SELECT payload FROM outbox WHERE topic = 'commit.submit' "
                                      "AND payload->>'case_id' = :c"), {"c": str(cid)}).scalar_one()
             bundle = latest_bundle(s, cid)
-        inferno = PasClient(PayerHttp(args.inferno.rstrip("/"), 60), 60)
+        auth = None
+        if args.smart_client_id:  # the same client the Commit Service uses when NAV_PAYER_AUTH=smart
+            key, kid = load_key(ROOT / "infra" / "payer-auth" / "smart-key.pem")
+            auth = SmartBackendAuth(f"{args.inferno.rstrip('/')}/fhir", args.smart_client_id, key, kid,
+                                    deps.settings.payer_smart_scope)
+        inferno = PasClient(PayerHttp(args.inferno.rstrip("/"), 60, auth=auth), 60)
         t0 = time.time()
         # Inferno's simulated payer speaks standard X12 review actions (A3 = not certified), unlike br-payer:
         # a different payer, so its own profile (payer/pas.py REVIEW_ACTION_PROFILES).

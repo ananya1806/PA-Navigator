@@ -31,6 +31,9 @@ the README alone. **Status:** met (see "Exit check" below).
 | 10 | **Fresh clone: the worker started before the schema existed** ("relation cases does not exist"). On a warm machine the database was already migrated, which hid it | A one-shot `navigator-migrate` service; the API, worker and Commit Service wait for it to complete |
 | 11 | **Fresh clone: publishing the payer module collided with the payer's own startup** (HAPI 409, "client-assigned ID constraint"): br-payer answers `/metadata` before it has loaded its built-in content | Setup waits until the payer holds content; the loader retries 409 and 5xx with backoff. (The duplicate setup in finding 12 may have contributed; both fixes stay) |
 | 12 | **Fresh clone: the demo orders were silently lost.** `up -d` also started the one-shot setup service, so two setups ran at once. The second re-sent the EHR subscription; HAPI reset it to `requested` and rebuilt its delivery channel, and orders signed in that gap were dropped ("no delivery channel"). A warm machine already had the subscription and hid it | Setup has its own profile and runs once; registering leaves an identical active subscription alone; setup confirms the webhook received every demo order and re-signs a missed one with a new timestamp (HAPI ignores an identical PUT, so the timestamp is what makes a new version and a new notification; one case per order regardless). The general lesson: a subscription is a best-effort push, so anything that must not be missed needs a reconciliation sweep, which the README's production path now lists |
+| 13 | **pass^3 would have measured nothing.** The gateway reuses a recorded answer for an identical input, and the synthetic trials have identical inputs: trials 2 and 3 would have replayed trial 1 | Live runs with k > 1 reuse answers only within the same case (`NAV_LLM_REUSE=case`, set by the eval): a resumed case still doesn't pay twice, but every trial asks the model. Test: `test_case_scoped_reuse_asks_the_model_again_for_another_case` |
+| 14 | **A spent free-tier quota was recorded as failed trials.** After the eval's waits, a 429 on every route was scored as the case failing | Quota exhaustion now stops the run without recording (like a payer outage); it resumes from the same eval id after the daily reset |
+| 15 | **Payer errors escalated without saying what to fix; no payer authentication** (Inferno 11.6, 11.7, 1.06) | See the [conformance report](conformance/inferno-pas-client.md): readable payer issues on the case, and SMART Backend Services in the Commit Service |
 
 ## Exit check
 
@@ -51,9 +54,13 @@ A first run on a new machine also pulls and builds the images (about 3 GB on dis
 
 - **The hosted demo isn't deployed**: it waits for an Oracle Cloud account. The files are written and
   the merged Compose configuration validates; `make deploy-oracle VM=ubuntu@<ip>` is the one step.
-- **Inferno**: registration, approval and denial were run; pended, claim updates, payer modifications,
-  errors, subscriptions and must-support coverage were not (see the conformance report). CRD and DTR
-  client suites weren't run: our CRD client would need to point at Inferno's CDS service, and DTR
-  needs a SMART app launch the Navigator doesn't do.
-- **The demo video** (§13) is the user's to record; the six demo orders follow the plan's demo script.
-- **The live pass^3 evaluation** (deferred in Phase 5).
+- **Inferno**: registration (both auth modes), SMART token checks, approval, denial, operation failure
+  and processing errors were run. Pended and subscriptions need a PAS Subscription client and a public
+  endpoint; claim updates and payer modifications are product behaviour we don't have; must-support
+  coverage wasn't run (see the conformance report). CRD and DTR client suites weren't run: our CRD
+  client would need to point at Inferno's CDS service, and DTR needs a SMART app launch the Navigator
+  doesn't do.
+- **The live pass^3 evaluation** is running in pieces: the free Gemini tier allows a limited number of
+  requests per model per day, and the 120 trials need about 900 calls. Resume each day with
+  `uv run python scripts/eval_golden.py --k 3 --eval-id phase6-live-k3` (stop the demo worker first:
+  `docker compose stop navigator-worker navigator-commit`).

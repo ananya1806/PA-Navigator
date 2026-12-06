@@ -31,6 +31,7 @@ def gateway_config(settings: Settings) -> GatewayConfig:
             "offline": Provider("offline", "none", "json_schema"),
         },
         prices=settings.llm_prices,
+        reuse=settings.llm_reuse,
     )
 
 

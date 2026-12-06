@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 from typing import Any
 
 import pytest
@@ -9,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from navigator.db.models import LlmCall
+from navigator.db.models import Case, LlmCall
 from navigator.errors import InvariantViolation, PermanentError, TransientError
 from navigator.llm.gateway import Completion, GatewayConfig, LlmGateway, Provider, Route, RouteUnavailable
 
@@ -35,15 +36,24 @@ class Script:
         return Completion(out if isinstance(out, str) else json.dumps(out), route.model, 1000, 200)
 
 
-def gw(db: sessionmaker[Session], script: Script, mode: str = "live") -> LlmGateway:
+def gw(db: sessionmaker[Session], script: Script, mode: str = "live", reuse: str = "global") -> LlmGateway:
     p = Provider("http://llm.test", "k", "json_schema")
     return LlmGateway(GatewayConfig(mode=mode, routes={"default": ["a/one", "b/two"]}, providers={"a": p, "b": p},
-                                    prices={"one": (0.30, 2.50)}), db, script)
+                                    prices={"one": (0.30, 2.50)}, reuse=reuse), db, script)
 
 
-def call(g: LlmGateway, user: str = "count: 3", ids: list[str] | None = None, check: Any = None) -> Any:
-    return g.complete(role="t", prompt_version="t.v1", system="sys", user=user, schema=Out, case_id=None,
+def call(g: LlmGateway, user: str = "count: 3", ids: list[str] | None = None, check: Any = None,
+         case_id: uuid.UUID | None = None) -> Any:
+    return g.complete(role="t", prompt_version="t.v1", system="sys", user=user, schema=Out, case_id=case_id,
                       phi_identifiers=ids or [], check=check)
+
+
+def a_case(db: sessionmaker[Session]) -> uuid.UUID:
+    cid = uuid.uuid4()
+    with db() as s, s.begin():
+        s.add(Case(id=cid, order_ref=f"DeviceRequest/{cid}", order_version="1", service_code="E0424",
+                   status="ESCALATED"))
+    return cid
 
 
 def rows(db: sessionmaker[Session]) -> list[LlmCall]:
@@ -145,3 +155,15 @@ def test_replay_never_crosses_models(db: sessionmaker[Session]) -> None:
                        Script(three=[{"n": 4}]))
     out = call(other)
     assert not out.cache_hit and out.value.n == 4
+
+
+def test_case_scoped_reuse_asks_the_model_again_for_another_case(db: sessionmaker[Session]) -> None:
+    """pass^k: trials have identical inputs; each must be a real model call, not trial 1's answer."""
+    script = Script(one=[{"n": 3}, {"n": 4}])
+    g = gw(db, script, reuse="case")
+    t1, t2 = a_case(db), a_case(db)
+    assert not call(g, case_id=t1).cache_hit
+    resumed = call(g, case_id=t1)  # the same case resuming still doesn't pay twice
+    assert resumed.cache_hit and resumed.value.n == 3
+    second = call(g, case_id=t2)
+    assert not second.cache_hit and second.value.n == 4 and len(script.seen) == 2

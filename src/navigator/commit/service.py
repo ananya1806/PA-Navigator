@@ -34,7 +34,7 @@ from navigator.errors import InvariantViolation, PermanentError, TransientError
 from navigator.fhir.canonical import content_hash
 from navigator.gateway.policy import Policy, default_policy
 from navigator.governance import audit_denial, case_context
-from navigator.payer.pas import PasClient, PasDecision, parse_claim_response
+from navigator.payer.pas import PasClient, PasDecision, outcome_summary, parse_claim_response
 from navigator.sla import due_from
 from navigator.workflow.nodes import TOPIC_CASE_RESUME, TOPIC_COMMIT_SUBMIT, escalate
 from navigator.workflow.transitions import check_submittable, transition
@@ -130,12 +130,24 @@ def handle_submit(factory: sessionmaker[Session], pas: PasClient, settings: Sett
             sub = s.get(Submission, sub_id)
             assert sub is not None
             sub.http_status, sub.response_json = e.status_code or 400, {"error": str(e)[:4000]}
-        escalate(factory, case_id, f"payer rejected the submission: {e}"[:1000], ACTOR)
+        # The case shows the payer's issues in a line; the full response stays on the submission record
+        # (and so in the audit trail) for technical staff.
+        why = outcome_summary(str(e)) or str(e)
+        escalate(factory, case_id, f"payer rejected the submission (HTTP {e.status_code or 400}): {why}"[:1000], ACTOR)
         return "escalated: payer rejected"
 
     # 4. record the decision
     dec = parse_claim_response(response, key, settings.payer_review_action_profile)
     with factory() as s, s.begin():
+        if dec.matched and dec.errors:
+            # The payer couldn't process the request (ClaimResponse.error): nothing was decided. Fail closed.
+            sub = s.get(Submission, sub_id)
+            assert sub is not None
+            sub.http_status, sub.response_json = 200, response
+            case = s.execute(select(Case).where(Case.id == case_id).with_for_update()).scalar_one()
+            transition(s, case_id, case.status, S.ESCALATED, ACTOR,
+                       f"payer could not process the request: {'; '.join(dec.errors)}"[:1000], event="escalated")
+            return "escalated: payer processing errors"
         if not dec.matched or dec.review_action is None:
             sub = s.get(Submission, sub_id)
             assert sub is not None

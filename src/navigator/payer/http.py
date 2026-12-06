@@ -65,10 +65,11 @@ def _retryable(rs: RetryCallState) -> bool:
 
 class PayerHttp:
     def __init__(self, base_url: str, timeout: float = 15.0, *, max_attempts: int = 3,
-                 transport: httpx.BaseTransport | None = None, breaker: CircuitBreaker | None = None) -> None:
+                 transport: httpx.BaseTransport | None = None, breaker: CircuitBreaker | None = None,
+                 auth: httpx.Auth | None = None) -> None:
         self.base_url = base_url.rstrip("/")
         self.breaker = breaker or CircuitBreaker()
-        self._http = httpx.Client(base_url=self.base_url, timeout=timeout, transport=transport)
+        self._http = httpx.Client(base_url=self.base_url, timeout=timeout, transport=transport, auth=auth)
         self._retry = retry(retry=_retryable, wait=_wait, stop=stop_after_attempt(max_attempts), reraise=True)
 
     def close(self) -> None:

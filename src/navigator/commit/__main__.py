@@ -14,7 +14,7 @@ def main() -> None:
     settings = get_settings()
     setup_tracing(settings, "navigator-commit")
     factory = session_factory()
-    pas = PasClient(payer_http(settings), settings.payer_submit_timeout_seconds)
+    pas = PasClient(payer_http(settings, submitter=True), settings.payer_submit_timeout_seconds)
     handlers: dict[str, Handler] = {t: (lambda s, p: handle_submit(factory, pas, settings, p)) for t in TOPICS}
     Worker(factory, handlers, settings, topics=TOPICS, name="commit").run_forever()
 

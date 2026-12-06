@@ -17,6 +17,7 @@ our idempotency key (verified in Phase 2 against br-payer).
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -56,11 +57,43 @@ class PasDecision:
     matched: bool
     communication_requests: list[dict[str, Any]] = field(default_factory=list)
     raw_actions: list[str] = field(default_factory=list)  # what the payer literally sent, for the audit
+    errors: list[str] = field(default_factory=list)  # ClaimResponse.error: the payer couldn't process it
 
 
 def _claim_responses(bundle: dict[str, Any]) -> list[dict[str, Any]]:
     return [e["resource"] for e in bundle.get("entry", [])
             if e.get("resource", {}).get("resourceType") == "ClaimResponse"]
+
+
+def _codes(cc: dict[str, Any]) -> str:
+    codings = [f"{c.get('code')} {c.get('display') or ''}".strip() for c in cc.get("coding", []) if c.get("code")]
+    return ", ".join(codings) or cc.get("text") or "unspecified"
+
+
+def claim_response_errors(cr: dict[str, Any]) -> list[str]:
+    """ClaimResponse.error entries (PAS: the request could not be processed), as readable lines."""
+    out = []
+    for e in cr.get("error", []) or []:
+        where = " ".join(f"{k}={e[k]}" for k in ("itemSequence", "detailSequence", "subDetailSequence") if k in e)
+        out.append(f"{_codes(e.get('code', {}))}{f' ({where})' if where else ''}")
+    return out
+
+
+def outcome_summary(error_text: str) -> str | None:
+    """The issues of an OperationOutcome found in an HTTP error message, as one readable line."""
+    start = error_text.find("{")
+    if start < 0:
+        return None
+    try:
+        oo = json.loads(error_text[start:])
+    except ValueError:
+        return None
+    if not isinstance(oo, dict) or oo.get("resourceType") != "OperationOutcome":
+        return None
+    issues = [f"{i.get('severity', '?')} {i.get('code', '?')}: "
+              f"{i.get('diagnostics') or i.get('details', {}).get('text') or _codes(i.get('details', {}))}"
+              for i in oo.get("issue", [])]
+    return "; ".join(issues) or None
 
 
 def unwrap_inquiry(response: dict[str, Any]) -> dict[str, Any]:
@@ -111,7 +144,7 @@ def parse_claim_response(bundle: dict[str, Any], expected_trace: str, profile: s
             action = max(known, key=SEVERITY.__getitem__) if known and len(known) == len(actions) else None
             # preAuthRef, else reviewAction.number (br-payer's A1), else the administration reference
             return PasDecision(cr.get("id"), action, cr.get("preAuthRef") or review_number or auth, traces, True,
-                               comms, raw)
+                               comms, raw, claim_response_errors(cr))
     seen = sorted({t for cr in crs for i in cr.get("item", []) for e in i.get("extension", [])
                    if e.get("url") == ITEM_TRACE for t in [str(e.get("valueIdentifier", {}).get("value"))]})
     return PasDecision(None, None, None, seen, False, comms)

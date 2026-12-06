@@ -93,7 +93,8 @@ class FakePayer:
     """CRD / DTR / PAS stand-in replaying the Phase 0 fixtures, with scripted PAS behaviour.
 
     pas_script: list of actions consumed by submit(): "A1" | "A3" | "A4" | "timeout" | "reject" |
-    "timeout_after_store" (the payer stores the claim, then the response is lost).
+    "timeout_after_store" (the payer stores the claim, then the response is lost) | "bad_request" (HTTP 400
+    with an OperationOutcome) | "processing_error" (a ClaimResponse with error entries, nothing decided).
     inquire_script: list of "A1" | "A3" | "A4" | "none" | "other" consumed by inquire().
 
     Actions are the X12 306 meaning; the wire codes are what the reference payer actually sends
@@ -168,6 +169,20 @@ class FakePayer:
             raise TransientError("POST /fhir/Claim/$submit: ReadTimeout")
         if step == "reject":
             raise PermanentError("POST /fhir/Claim/$submit -> 422: OperationOutcome", 422)
+        if step == "bad_request":
+            raise PermanentError('POST /fhir/Claim/$submit -> 400: {"resourceType": "OperationOutcome", "issue": '
+                                 '[{"severity": "error", "code": "required", '
+                                 '"diagnostics": "Claim.insurance is missing"}]}', 400)
+        if step == "processing_error":
+            b = self._response(trace, "A1")
+            cr = next(e["resource"] for e in b["entry"] if e["resource"]["resourceType"] == "ClaimResponse")
+            for item in cr["item"]:
+                item.pop("adjudication", None)
+            cr["outcome"] = "error"
+            cr["error"] = [{"itemSequence": 1, "code": {"coding": [
+                {"system": "https://codesystem.x12.org/005010/901", "code": "57",
+                 "display": "Invalid/Missing Date(s) of Service"}]}}]
+            return b
         self.stored[trace] = step
         return self._response(trace, step)
 

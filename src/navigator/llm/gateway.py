@@ -138,6 +138,10 @@ class GatewayConfig:
     routes: dict[str, list[str]] = field(default_factory=dict)   # role -> ["provider/model", ...]
     providers: dict[str, Provider] = field(default_factory=dict)
     prices: dict[str, tuple[float, float]] = field(default_factory=dict)  # model -> (USD/1M in, out)
+    # Which recorded answers a live call may reuse: "global" (any case: evals replay for free) or "case"
+    # (only this case's own: a resumed case doesn't pay twice, but repeated trials of the same input
+    # each ask the model, which pass^k needs). Replay mode always searches globally.
+    reuse: str = "global"
 
 
 # Constraints that constrained decoders handle badly (Gemini: "too many states for serving"). They are
@@ -208,7 +212,11 @@ class LlmGateway:
         check = check or (lambda _v: [])
 
         aliases = self.config.routes.get(role) or self.config.routes.get("default", [])
-        hit = self._replay(role, prompt_version, input_hash, schema, check, soft_check, aliases)
+        scope = case_id if self.config.reuse == "case" and self.config.mode == "live" else None
+        if scope is None and self.config.reuse == "case" and self.config.mode == "live":
+            hit = None  # no case to scope to: never reuse
+        else:
+            hit = self._replay(role, prompt_version, input_hash, schema, check, soft_check, aliases, scope)
         if hit is not None:
             replayed, model = hit
             call_id = self._log(case_id=case_id, role=role, alias=model, model_id=model,
@@ -266,15 +274,18 @@ class LlmGateway:
     # ------------------------------------------------------------------------------------- internals
 
     def _replay[T: BaseModel](self, role: str, prompt_version: str, input_hash: str, schema: type[T],
-                check: Callable[[T], list[str]], soft_check: bool, aliases: list[str]) -> tuple[T, str] | None:
+                check: Callable[[T], list[str]], soft_check: bool, aliases: list[str],
+                case_id: uuid.UUID | None = None) -> tuple[T, str] | None:
         """A recorded answer from one of the models this role is routed to now. Never another model's:
-        an answer recorded by the offline stand-in must not pass for a live model's, or vice versa."""
+        an answer recorded by the offline stand-in must not pass for a live model's, or vice versa.
+        With `case_id`, only that case's own answers."""
         with self.factory() as s:
-            row = s.execute(select(LlmCall).where(
+            q = select(LlmCall).where(
                 LlmCall.role == role, LlmCall.prompt_version == prompt_version, LlmCall.input_hash == input_hash,
-                LlmCall.status == "ok", LlmCall.cache_hit.is_(False),
-                LlmCall.model_alias.in_(aliases)).order_by(LlmCall.created_at.desc()).limit(1)
-            ).scalar()
+                LlmCall.status == "ok", LlmCall.cache_hit.is_(False), LlmCall.model_alias.in_(aliases))
+            if case_id is not None:
+                q = q.where(LlmCall.case_id == case_id)
+            row = s.execute(q.order_by(LlmCall.created_at.desc()).limit(1)).scalar()
         if row is None or row.response_text is None:
             return None
         value, errors = _parse(row.response_text, schema, check)

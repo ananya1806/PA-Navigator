@@ -183,8 +183,10 @@ What would change to run this for a real clinic, in order of necessity:
    is a route change in `NAV_LLM_ROUTES`; the PHI gate and pseudonymiser stay, as defence in depth.
 2. **Authenticated integrations.** SMART Backend Services (or UDAP) to the EHR, and OAuth client
    credentials or UDAP/FAST to each payer, with the payer credential held only by the Commit Service.
-   Plus a periodic reconciliation sweep of new orders: a subscription is a best-effort push, and the
-   reference EHR was seen dropping notifications (Phase 6 findings).
+   SMART Backend Services for the payer is built and passes Inferno's checks (`NAV_PAYER_AUTH=smart`);
+   the `$inquire` poller still needs its own read-scoped credential. Plus a periodic reconciliation
+   sweep of new orders: a subscription is a best-effort push, and the reference EHR was seen dropping
+   notifications (Phase 6 findings).
 3. **A secrets manager and TLS everywhere**, including service-to-service, instead of `.env` and a
    private Docker network.
 4. **Real payers.** Each payer is a profile (review-action codes, CRD quirks, `$inquire` matching,

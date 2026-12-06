@@ -120,6 +120,11 @@ class Harness:
         with self.factory() as s:
             return s.get(Case, cid).status  # type: ignore[union-attr]
 
+    def last_event_reason(self, cid: uuid.UUID) -> str:
+        with self.factory() as s:
+            q = select(CaseEvent.reason).where(CaseEvent.case_id == cid).order_by(CaseEvent.id.desc()).limit(1)
+            return s.execute(q).scalar() or ""
+
     def path(self, cid: uuid.UUID) -> list[str]:
         with self.factory() as s:
             ev = s.execute(select(CaseEvent).where(CaseEvent.case_id == cid).order_by(CaseEvent.id)).scalars().all()

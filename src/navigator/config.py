@@ -70,7 +70,9 @@ class Settings(BaseSettings):
     llm_reuse: str = "global"  # global | case: which recorded answers a live call may reuse (llm/gateway.py)
     llm_routes: dict[str, list[str]] = Field(default_factory=lambda: {
         # Checked 2026-12-05: gemini-2.5-* is closed to new keys; 3.5-flash-lite is the fast fallback.
-        "default": ["gemini/gemini-3.5-flash", "gemini/gemini-3.5-flash-lite", "groq/llama-3.3-70b-versatile"]})
+        # Checked 2026-12-06: Groq retired llama-3.3-70b-versatile for free accounts on 2026-08-16 and
+        # recommends openai/gpt-oss-120b.
+        "default": ["gemini/gemini-3.5-flash", "gemini/gemini-3.5-flash-lite", "groq/openai/gpt-oss-120b"]})
     gemini_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
@@ -79,8 +81,7 @@ class Settings(BaseSettings):
     # USD per 1M tokens (input, output) for cost reporting only. Check the providers' price pages; a model
     # missing here is logged with tokens but no cost (we don't guess prices).
     llm_prices: dict[str, tuple[float, float]] = Field(default_factory=lambda: {
-        "gemini-2.5-flash": (0.30, 2.50), "gemini-2.5-flash-lite": (0.10, 0.40),
-        "llama-3.3-70b-versatile": (0.59, 0.79)})
+        "gemini-2.5-flash": (0.30, 2.50), "gemini-2.5-flash-lite": (0.10, 0.40)})
     # Keys the data-marking delimiters around untrusted documents (unpredictable to a document author).
     llm_marker_secret: SecretStr = SecretStr("dev-marker-secret")
     # Policy retrieval: "fts" (Postgres keyword search, no provider needed) or an embedding route.

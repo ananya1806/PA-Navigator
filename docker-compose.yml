@@ -23,7 +23,7 @@ x-navigator: &navigator
     NAV_OIDC_INTERNAL_URL: http://keycloak:8180/realms/pa-navigator
     # The rule-based stand-in model: the demo needs no API key. To use Gemini instead, put
     # NAV_GEMINI_API_KEY in .env and change this to {"default": ["gemini/gemini-3.5-flash"]}.
-    NAV_LLM_ROUTES: '{"default": ["offline/rules-v1"]}'
+    NAV_LLM_ROUTES: '{"default": ["offline/rules-v2"]}'
   mem_limit: 384m
 
 # The long-running roles start only once the schema exists (on a fresh machine nothing is migrated yet).

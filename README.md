@@ -119,7 +119,7 @@ make verify-phase4
 
 **LLM roles.** Put a free Google AI Studio key (`NAV_GEMINI_API_KEY`) or Groq key (`NAV_GROQ_API_KEY`)
 in `.env`. Only pseudonymised, synthetic text is ever sent, and the gateway refuses any call that
-would carry a patient identifier. Without keys, set `NAV_LLM_ROUTES={"default": ["offline/rules-v1"]}`
+would carry a patient identifier. Without keys, set `NAV_LLM_ROUTES={"default": ["offline/rules-v2"]}`
 to run on a rule-based stand-in.
 
 ```bash

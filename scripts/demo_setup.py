@@ -115,8 +115,8 @@ def main() -> None:
             ehr.put(o)
             print(f"  {oid}  {DEMO[oid[5:]]}")
     confirm_delivery(engine, ehr, orders)
-    print("\nOpen http://localhost:8000/console and sign in as dr.lee (clinician). The cases appear within a")
-    print("minute. Passwords for the synthetic users are in infra/keycloak/pa-navigator-realm.json.")
+    print(f"\nOpen {S.console_base_url.rstrip('/')}/console and sign in as dr.lee (clinician). The cases appear")
+    print("within a minute. Passwords for the synthetic users are in infra/keycloak/pa-navigator-realm.json.")
 
 
 if __name__ == "__main__":

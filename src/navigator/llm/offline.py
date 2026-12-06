@@ -1,4 +1,4 @@
-"""An offline, rule-based stand-in for the three LLM roles (route `offline/rules-v1`).
+"""An offline, rule-based stand-in for the three LLM roles (route `offline/rules-v2`).
 
 For running the stack without API keys: the Phase 2 exit check, and smoke-testing the golden-set
 harness. It is NOT a pass for the Phase 3 exit criterion (that needs live models). What it shows is
@@ -14,9 +14,14 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from typing import Any
 
-from navigator.llm.gateway import Completion, Provider, Route
+from navigator.docs.criteria import evaluate
+from navigator.docs.critic import QUERIES
+from navigator.llm.gateway import Completion, Provider, Route, RouteUnavailable
+
+MODEL = "rules-v2"  # v1 until Phase 6: its critic said "met" to everything
 
 NEG = re.compile(r"\b(?:no|not|without|denies|negative for|normal)\b", re.IGNORECASE)
 SUPPLEMENTAL = re.compile(r"\b(?:\d+\s*L/min|nasal cannula|on oxygen|with oxygen)\b", re.IGNORECASE)
@@ -105,10 +110,52 @@ def map_answers(user: str) -> dict[str, Any]:
     return {"answers": [a for a in out if not (a["link_id"] in seen or seen.add(a["link_id"]))]}  # type: ignore[func-returns-value]
 
 
+def _typed(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, bool):
+        return [{"valueBoolean": value}]
+    if isinstance(value, int | float):
+        return [{"valueDecimal": value}]
+    return [{"valueString": str(value)}] if value is not None else []
+
+
+def _cite(policy: list[dict[str, Any]], criterion: str) -> str:
+    """The retrieved policy chunk that best matches the criterion's search terms."""
+    terms = [t.lower() for t in QUERIES.get(criterion, [criterion])]
+    return max(policy, key=lambda p: sum(t in p["text"].lower() for t in terms))["id"]  # type: ignore[no-any-return]
+
+
 def critique(user: str) -> dict[str, Any]:
+    """Judge each criterion from the drafted answers with the same thresholds as docs/criteria.py.
+
+    A stand-in can't reason about policy, so it says only what the draft shows: the oxygen-level
+    criteria from the drafted test, time of need from whether the draft has a test date (the order date
+    isn't in the critic's input; the rules check recency). It leaves out what the draft can't show
+    (who performed the test) rather than claim it. It never answers "met" without the numbers for it.
+    """
     data = json.loads(user)
-    first = data["policy"][0]["id"]
-    return {"assessments": [{"criterion": c, "status": "met", "chunks": [first]} for c in data["criteria"]]}
+    answers = {d["link_id"]: _typed(d["answer"]) for d in data["draft"]}
+    test_date = next((d["answer"] for d in data["draft"] if d["link_id"] == "test.date"), None)
+    order_date = date.fromisoformat(str(test_date)[:10]) if test_date else date.today()
+    results = {r.criterion: r for r in evaluate(answers, order_date, recency_days=10_000).results}
+    status = {"met": "met", "not_met": "not_met", "unknown": "unclear"}
+    out = []
+    for c in data["criteria"]:
+        if c == "TIME-OF-NEED":
+            if test_date:
+                out.append({"criterion": c, "status": "met", "chunks": [_cite(data["policy"], c)]})
+            else:
+                out.append({"criterion": c, "status": "unclear", "chunks": [_cite(data["policy"], c)],
+                            "gap": "the draft has no date for the qualifying test (test.date)"})
+        elif c in results:
+            r = results[c]
+            gap = None if r.status == "met" else (r.why + (f" (missing: {', '.join(r.missing)})" if r.missing else ""))
+            out.append({"criterion": c, "status": status[r.status], "chunks": [_cite(data["policy"], c)],
+                        **({"gap": gap[:300]} if gap else {})})
+    if not out:  # nothing it can judge: say so once rather than guess
+        c = data["criteria"][0]
+        out.append({"criterion": c, "status": "unclear", "chunks": [_cite(data["policy"], c)],
+                    "gap": "the draft has no qualifying test to assess"})
+    return {"assessments": out}
 
 
 def appeal(user: str) -> dict[str, Any]:
@@ -134,4 +181,9 @@ class RuleModel:
              schema_name: str) -> Completion:
         fn = {"ExtractedFacts": extract, "ProposedAnswers": map_answers, "CriteriaAssessment": critique,
               "AppealDraft": appeal}[schema_name]
-        return Completion(json.dumps(fn(messages[1]["content"])), "rules-v1", 0, 0)
+        if route.model != MODEL:
+            # Answers are replayed per model name, so a changed stand-in gets a new name: answers recorded by
+            # an older version must never pass for this one's (v1's critic called every criterion "met").
+            raise RouteUnavailable(f"offline/{route.model}: unknown stand-in version; use offline/{MODEL}",
+                                   retryable=False)
+        return Completion(json.dumps(fn(messages[1]["content"])), MODEL, 0, 0)

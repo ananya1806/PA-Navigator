@@ -167,3 +167,21 @@ def test_case_scoped_reuse_asks_the_model_again_for_another_case(db: sessionmake
     assert resumed.cache_hit and resumed.value.n == 3
     second = call(g, case_id=t2)
     assert not second.cache_hit and second.value.n == 4 and len(script.seen) == 2
+
+
+def test_console_names_the_critic_model_and_never_calls_the_stand_in_ai(db: sessionmaker[Session]) -> None:
+    from navigator.review import critic_label
+
+    cid = a_case(db)
+    assert critic_label_of(db, cid, critic_label) == "policy critic"
+    for alias, want in (("offline/rules-v2", "policy critic (offline stand-in, not AI)"),
+                        ("gemini/gemini-3.5-flash", "policy critic (AI: gemini-3.5-flash)")):
+        with db() as s, s.begin():
+            s.add(LlmCall(case_id=cid, role="policy_critic", model_alias=alias, model_id=alias, prompt_version="v",
+                          input_hash=alias, request_json={}, parsed_json={}, status="ok"))
+        assert critic_label_of(db, cid, critic_label) == want
+
+
+def critic_label_of(db: sessionmaker[Session], cid: uuid.UUID, fn: Any) -> str:
+    with db() as s:
+        return fn(s, cid)  # type: ignore[no-any-return]

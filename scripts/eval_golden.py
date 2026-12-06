@@ -135,7 +135,7 @@ def build(settings: Settings, model: str) -> tuple[sessionmaker[Session], Deps, 
     ehr = FhirClient(settings.ehr_base_url)
     payer = PayerHttp(settings.payer_base_url, 60)
     if model == "rules":
-        settings = settings.model_copy(update={"llm_routes": {"default": ["offline/rules-v1"]}})
+        settings = settings.model_copy(update={"llm_routes": {"default": ["offline/rules-v2"]}})
     policy = default_policy()
     llm = build_gateway(settings, factory, guard=LlmGuard(factory, policy))
     deps = Deps(factory=factory, settings=settings, ehr=ehr, crd=CrdClient(payer), dtr=DtrClient(payer),

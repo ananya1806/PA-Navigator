@@ -61,7 +61,7 @@ def spawn(name: str, args: list[str], extra_env: dict[str, str] | None = None,
     # This check is about the workflow, not the models: the LLM roles use the offline rule model, so it
     # runs without API keys (the live models are Phase 3's exit check, scripts/eval_golden.py).
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "NAV_OUTBOX_LEASE_SECONDS": "8",
-           "NAV_LLM_ROUTES": '{"default": ["offline/rules-v1"]}', **(extra_env or {})}
+           "NAV_LLM_ROUTES": '{"default": ["offline/rules-v2"]}', **(extra_env or {})}
     return subprocess.Popen(args, cwd=cwd, env=env, stdout=(LOGS / f"{name}.log").open("w"),  # noqa: SIM115
                             stderr=subprocess.STDOUT)
 

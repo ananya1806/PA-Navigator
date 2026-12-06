@@ -204,6 +204,19 @@ def bundle_summary(bundle: PasBundle) -> dict[str, Any]:
             "validation": bundle.validation_report}
 
 
+def critic_label(s: Session, case_id: uuid.UUID) -> str:
+    """Who wrote the critic's findings, as the console names them: the model, never a generic "AI".
+    The offline stand-in (no API key, e.g. the demo) is rule-based, so it is not called AI."""
+    alias = s.execute(select(LlmCall.model_alias).where(
+        LlmCall.case_id == case_id, LlmCall.role == "policy_critic", LlmCall.status == "ok")
+        .order_by(LlmCall.created_at.desc()).limit(1)).scalar()
+    if alias is None:
+        return "policy critic"
+    if alias.startswith("offline/"):
+        return "policy critic (offline stand-in, not AI)"
+    return f"policy critic (AI: {alias.split('/', 1)[-1]})"
+
+
 def case_view(s: Session, case_id: uuid.UUID, notes: dict[str, str | None] | None = None) -> dict[str, Any]:
     """Everything the console shows for one case. `notes` maps DocumentReference refs to their
     current text (fetched by the caller), so evidence can be shown in place."""
@@ -261,6 +274,7 @@ def case_view(s: Session, case_id: uuid.UUID, notes: dict[str, str | None] | Non
         "decision_due_at": case.decision_due_at.isoformat() if case.decision_due_at else None,
         "created_at": case.created_at.isoformat(),
         "answers": answers, "documents": documents, "findings": findings,
+        "critic_label": critic_label(s, case_id),
         "conflicts": [c.gap for c in crits if c.criterion == "CONFLICT" and c.gap],
         "injection": [{"source": x.source_ref, "score": x.injection_score, "signals": x.injection_signals,
                        "rejected": x.rejections} for x in extractions if x.injection_score > 0],

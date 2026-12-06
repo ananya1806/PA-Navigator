@@ -104,7 +104,7 @@ class Toxi:
 
 
 def settings(**over: Any) -> Settings:
-    base: dict[str, Any] = {"payer_base_url": PROXIED_PAYER, "llm_routes": {"default": ["offline/rules-v1"]},
+    base: dict[str, Any] = {"payer_base_url": PROXIED_PAYER, "llm_routes": {"default": ["offline/rules-v2"]},
                             "payer_submit_timeout_seconds": 8.0, "payer_circuit_cooldown_seconds": 15.0,
                             "inquiry_interval_seconds": 5.0, "llm_mode": "live"}
     return Settings().model_copy(update={**base, **over})

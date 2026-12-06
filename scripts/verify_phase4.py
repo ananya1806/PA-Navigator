@@ -73,7 +73,7 @@ def wait_for(pred, timeout: float = 60, what: str = "condition"):  # type: ignor
 def spawn(name: str, args: list[str], cwd: Path = ROOT) -> subprocess.Popen[bytes]:
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "NAV_OUTBOX_LEASE_SECONDS": "8"}
     if not LIVE:
-        env["NAV_LLM_ROUTES"] = '{"default": ["offline/rules-v1"]}'
+        env["NAV_LLM_ROUTES"] = '{"default": ["offline/rules-v2"]}'
     return subprocess.Popen(args, cwd=cwd, env=env, stdout=(LOGS / f"{name}.log").open("w"),  # noqa: SIM115
                             stderr=subprocess.STDOUT)
 

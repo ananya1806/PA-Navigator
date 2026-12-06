@@ -33,7 +33,7 @@ practice we need a few more things, and they decide the design:
   after its repair attempt, instead of losing every good fact over one bad one.
 - Every attempt, including failures, is a row in `llm_calls`: request, raw response, parsed value,
   status, tokens, latency and list-price cost.
-- `offline/rules-v1` is an in-process, rule-based stand-in, used only when a route names it. It lets the
+- `offline/rules-v2` (v1 until Phase 6, when its placeholder critic was replaced) is an in-process, rule-based stand-in, used only when a route names it. It lets the
   Phase 2 check and the eval harness run without keys. It never counts as a model evaluation.
 
 ## Alternatives

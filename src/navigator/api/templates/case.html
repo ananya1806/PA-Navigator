@@ -66,7 +66,7 @@
   <tr>
     <td><span class="mono">{{ f.criterion }}</span><div class="muted">{{ f.label }}</div></td>
     <td><span class="badge {{ 'b-ok' if f.status == 'met' else 'b-bad' if f.status == 'not_met' else 'b-warn' }}">{{ f.status }}</span></td>
-    <td>{{ 'rules' if f.source == 'rules' else 'policy critic (AI)' }}
+    <td>{{ 'rules' if f.source == 'rules' else case.critic_label }}
       {% if f.disagrees %}<div><span class="badge b-warn">disagrees with the rules</span></div>{% endif %}</td>
     <td>{{ f.gap or '' }}
       {% for c in f.citations %}<details><summary>{{ c.doc }} · {{ c.section }}</summary><blockquote>{{ c.text }}</blockquote></details>{% endfor %}</td>

@@ -1,0 +1,34 @@
+# The demo in a GitHub Codespace, layered on docker-compose.yml (infra/codespaces/up.sh runs it):
+#   docker compose -f docker-compose.yml -f docker-compose.codespaces.yml --profile demo up -d
+#
+# Codespaces forwards one port, 8088, over HTTPS at DEMO_PUBLIC_URL (https://<codespace>-8088.<domain>).
+# Caddy routes Keycloak's login pages and the console under that one address, so the browser never
+# needs a second port. GitHub's proxy terminates TLS; inside, everything is plain HTTP.
+services:
+  caddy:
+    image: caddy:2
+    profiles: ["demo"]
+    ports: ["8088:8088"]
+    volumes: ["./infra/codespaces/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on: [navigator-api, keycloak]
+    restart: unless-stopped
+    mem_limit: 128m
+
+  keycloak:
+    command: ["start-dev", "--import-realm", "--http-port=8180", "--hostname=${DEMO_PUBLIC_URL:?set DEMO_PUBLIC_URL}",
+              "--hostname-backchannel-dynamic=true", "--proxy-headers=xforwarded"]
+    restart: unless-stopped
+
+  navigator-api:
+    environment: &public
+      NAV_OIDC_ISSUER: ${DEMO_PUBLIC_URL}/realms/pa-navigator
+      NAV_CONSOLE_BASE_URL: ${DEMO_PUBLIC_URL}
+    restart: unless-stopped
+  navigator-worker:
+    environment: *public
+    restart: unless-stopped
+  navigator-commit:
+    environment: *public
+    restart: unless-stopped
+  demo-setup:
+    environment: *public

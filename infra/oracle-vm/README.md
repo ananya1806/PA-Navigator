@@ -5,13 +5,17 @@ password. Synthetic data only; the console carries a banner saying so.
 
 ## 1. Create the VM (once)
 
-1. Sign up for Oracle Cloud's Free Tier (it asks for a card to verify identity; Always Free resources
-   are not charged).
+1. Sign up for Oracle Cloud's Free Tier at <https://www.oracle.com/cloud/free/> (it asks for a card to
+   verify identity; Always Free resources are not charged). The **home region** you pick is where
+   Always Free compute must live, so choose one near you.
 2. **Compute → Instances → Create instance**
-   - Image: **Canonical Ubuntu 24.04**. Shape: **VM.Standard.A1.Flex**, 4 OCPUs, 24 GB (the Always
-     Free maximum; 2 OCPUs / 12 GB also works).
+   - Image: **Canonical Ubuntu 24.04**. Shape: **VM.Standard.A1.Flex**, **2 OCPUs, 12 GB**: the Always
+     Free allowance since mid-2026 (1,500 OCPU-hours and 9,000 GB-hours a month; it was 4 / 24 before).
+     Going over it gets free-only accounts' Arm instances shut down, so don't size it larger. The stack
+     uses about 2.8 GB. If creation fails with "out of capacity", retry later or pick another
+     availability domain.
    - Networking: a public subnet with a public IPv4 address.
-   - SSH keys: upload your public key (`~/.ssh/id_ed25519.pub`).
+   - SSH keys: upload your public key (for example `~/.ssh/id_rsa.pub`).
    - **Show advanced options → Management → Initialization script**: paste
      [`cloud-init.yaml`](cloud-init.yaml). It installs Docker and opens ports 80/443 on the VM.
 3. **Networking → your VCN → the subnet's security list → Add ingress rules**: TCP 80 and TCP 443 from
@@ -41,6 +45,14 @@ domain; pass `DEMO_HOST=demo.example.org` to use your own.
 
 Read them with `ssh ubuntu@<ip> cat pa-navigator/.demo-credentials`. Share them only with the people you
 show the demo to.
+
+## Staying alive
+
+Oracle may reclaim an Always Free instance that is idle for 7 days: 95th-percentile CPU, network and
+(on Arm) memory all under 20%. The running stack uses about 2.8 GB, roughly 23% of 12 GB: just over
+the line, so don't count on it. Oracle emails before it acts. If the VM is reclaimed, create a new one
+and run `make deploy-oracle` again: the demo holds nothing that isn't rebuilt from the repo.
+(<https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm>)
 
 ## What's exposed
 

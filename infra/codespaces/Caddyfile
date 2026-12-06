@@ -1,0 +1,25 @@
+# Codespaces: GitHub's port forwarding terminates HTTPS and hands Caddy plain HTTP on :8088.
+{
+	auto_https off
+	admin off
+}
+
+:8088 {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	# Keycloak: the login pages and their assets. The public side is always HTTPS.
+	@keycloak path /realms/* /resources/* /js/*
+	reverse_proxy @keycloak keycloak:8180 {
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Port 443
+	}
+
+	redir / /console 302
+	reverse_proxy navigator-api:8000 {
+		header_up X-Forwarded-Proto https
+	}
+}

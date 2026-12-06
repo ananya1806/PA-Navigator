@@ -18,8 +18,18 @@ nothing done twice.
 
 ## Try it
 
-You need **Docker Desktop with 5 GB of memory** (Settings → Resources), `git` and `make`. Nothing
-else: no Python, Java or API key.
+**In your browser, nothing to install:**
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ananya1806/PA-Navigator?quickstart=1)
+
+A free GitHub account is enough: it runs on your own monthly Codespaces allowance, on the smallest
+machine that fits (2 cores, 8 GB). Setup starts by itself and takes about 10 minutes the first time;
+then the console opens. The terminal prints the address and this codespace's synthetic users and
+passwords. Stop the codespace when you're done so it doesn't use your allowance. Details:
+[infra/codespaces](infra/codespaces/README.md).
+
+**On your own machine:** you need **Docker Desktop with 5 GB of memory** (Settings → Resources),
+`git` and `make`. Nothing else: no Python, Java or API key.
 
 ```bash
 git clone https://github.com/ananya1806/PA-Navigator.git

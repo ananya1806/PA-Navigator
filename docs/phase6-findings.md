@@ -12,6 +12,7 @@ the README alone. **Status:** met (see "Exit check" below).
 | Committed ELM | `infra/payer/HomeOxygenMedicare/elm/` | The payer module loads without a Java toolchain. The loader uses the committed ELM when the CQL's hash matches and recompiles only when the CQL changed |
 | Internal vs public Keycloak address | `NAV_OIDC_INTERNAL_URL` | In containers, the browser reaches Keycloak at `localhost:8180` while the API reaches it as `keycloak:8180`; tokens keep the public issuer |
 | Hosted demo | `docker-compose.oracle.yml`, `infra/oracle-vm/` (cloud-init, Caddyfile, `up.sh`), `make deploy-oracle` | An Oracle Always Free VM behind Caddy: automatic HTTPS (an sslip.io name, no domain needed), basic auth in front of everything, only 80/443 exposed |
+| Demo in the browser | `.devcontainer/`, `docker-compose.codespaces.yml`, `infra/codespaces/` | A GitHub Codespace runs the whole stack on the visitor's own free allowance: no VM, card or install. Caddy puts Keycloak and the console behind one forwarded port; the codespace's public address is worked out at start. Simulated locally end to end (startup, one-origin login, the six cases) |
 | Conformance | `scripts/inferno_pas.py`, [conformance/inferno-pas-client.md](conformance/inferno-pas-client.md) | Real golden cases submitted to ONC's hosted Inferno PAS Client Suite v2.2.1 |
 | Release docs | [architecture](architecture.md), [threat model](threat-model.md), [agent card](agent-card.md), README (Try it, Production path) | |
 

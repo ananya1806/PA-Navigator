@@ -10,7 +10,8 @@ their outputs is checked against the source before anything relies on it
 ([ADR 0001](docs/adr/0001-workflow-first.md)). All data is synthetic. The coverage policy is CMS's public-domain NCD 240.2
 (see [data/policies](data/policies/README.md)); no AMA-licensed CPT content is used.
 
-**Results** ([full report](docs/evals/phase5-report.md)): 40/40 golden cases on live Gemini, 0 safety
+**Results** ([full report](docs/evals/phase5-report.md), [pass^3](docs/evals/phase6-live-pass3.md)): 40/40 golden
+cases on live Gemini, **pass^3 97.5%** (39 of 40 cases passed all three independent live trials), 0 safety
 violations, 100% of submitted answers grounded in verified evidence, no prompt injection succeeded
 (5 golden cases on live Gemini, 10 disguises against a deliberately hijacked model), and every chaos scenario (payer outage, lost submit response, worker killed
 mid-case, model rate limits, duplicate notifications, chart changed after approval) recovers with

@@ -36,6 +36,7 @@ the README alone. **Status:** met (see "Exit check" below).
 | 14 | **A spent free-tier quota was recorded as failed trials.** After the eval's waits, a 429 on every route was scored as the case failing | Quota exhaustion now stops the run without recording (like a payer outage); it resumes from the same eval id after the daily reset |
 | 15 | **Payer errors escalated without saying what to fix; no payer authentication** (Inferno 11.6, 11.7, 1.06) | See the [conformance report](conformance/inferno-pas-client.md): readable payer issues on the case, and SMART Backend Services in the Commit Service |
 | 16 | **The demo's critic looked hijacked.** In the codespace, the injection case showed "policy critic (AI): met" for criteria the rules marked not_met, exactly what the planted note demanded. No AI had run: the keyless demo uses the offline stand-in, whose critic was a placeholder that said "met" to everything. The safety design held (the rules decide; the contradiction needed acknowledgements), but the screen told the wrong story. Fixing it showed a second trap: the gateway replayed the old stand-in's recorded answers, and the offline evaluation had passed on those replays | The stand-in critic judges each criterion from the draft with the rules' thresholds and cites the matching policy text; it leaves out what the draft can't show. The console names the critic's model ("offline stand-in, not AI" or the AI model). The changed stand-in is a new model, `offline/rules-v2`, so v1's recorded answers can't be replayed as its own, and v1 is refused. Offline golden set re-run with fresh answers: 40/40. Tests: `tests/unit/test_offline_critic.py`, `test_console_names_the_critic_model_and_never_calls_the_stand_in_ai` |
+| 17 | **A contradiction was missed when the quote left out its context** (live pass^3, golden case 35, trial 1 of 3). The extractor quoted "PaO2 50 mmHg" without "at rest on room air"; the quote check downgraded both qualifiers, and the conflict check skipped facts of unknown context, so a note contradicting the chart was drafted for approval | A note value of unstated context is still checked against the chart: it conflicts when it matches none of the charted results of that kind and the chart has a resting result. Seven new conflict-suite cases; offline golden 40/40. pass^3 overall 97.5% ([report](evals/phase6-live-pass3.md)) |
 
 ## Exit check
 
@@ -54,15 +55,12 @@ A first run on a new machine also pulls and builds the images (about 3 GB on dis
 
 ## Not done in this phase
 
-- **The hosted demo isn't deployed**: it waits for an Oracle Cloud account. The files are written and
-  the merged Compose configuration validates; `make deploy-oracle VM=ubuntu@<ip>` is the one step.
+- **The Oracle-hosted demo isn't deployed**, and isn't needed for a free demo any more: the Codespaces
+  demo covers that. Its files are written and validate; `make deploy-oracle VM=ubuntu@<ip>` is the one
+  step if a permanent address is ever wanted.
 - **Inferno**: registration (both auth modes), SMART token checks, approval, denial, operation failure
   and processing errors were run. Pended and subscriptions need a PAS Subscription client and a public
   endpoint; claim updates and payer modifications are product behaviour we don't have; must-support
   coverage wasn't run (see the conformance report). CRD and DTR client suites weren't run: our CRD
   client would need to point at Inferno's CDS service, and DTR needs a SMART app launch the Navigator
   doesn't do.
-- **The live pass^3 evaluation** is running in pieces: the free Gemini tier allows a limited number of
-  requests per model per day, and the 120 trials need about 900 calls. Resume each day with
-  `uv run python scripts/eval_golden.py --k 3 --eval-id phase6-live-k3` (stop the demo worker first:
-  `docker compose stop navigator-worker navigator-commit`).

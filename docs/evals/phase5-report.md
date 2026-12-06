@@ -2,7 +2,7 @@
 
 Live golden run `phase5-live-final` (40 cases, models: gemini/gemini-3.5-flash, gemini/gemini-3.5-flash-lite), chaos run `d8af09` (2026-12-05 15:33:13).
 
-Model calls in the live run: 160, of which 70 were made live and 90 were replayed: answers the same models gave earlier to byte-identical inputs, reused by the gateway by design (a resumed run doesn't pay twice). Every answer is a live model output, but this is a pass^1 measurement, not independent trials; the live pass^3 run is still to do. Latency medians are flattered by the replays.
+Model calls in the live run: 160, of which 70 were made live and 90 were replayed: answers the same models gave earlier to byte-identical inputs, reused by the gateway by design (a resumed run doesn't pay twice). Every answer is a live model output, but this is a pass^1 measurement, not independent trials; the live pass^3 run was done in Phase 6: [phase6-live-pass3.md](phase6-live-pass3.md). Latency medians are flattered by the replays.
 
 ## Exit criteria
 
@@ -28,7 +28,7 @@ Model calls in the live run: 160, of which 70 were made live and 90 were replaye
 
 ## Offline harness, 3 trials
 
-The rule-based stand-in model over all 40 cases × 3 trials: pass^1 100.0%, pass^3 100.0%. This checks the harness and every deterministic part is repeatable; it is not a model result (the live pass^3 run is still to do).
+The rule-based stand-in model over all 40 cases × 3 trials: pass^1 100.0%, pass^3 100.0%. This checks the harness and every deterministic part is repeatable; it is not a model result (the live pass^3 run: [phase6-live-pass3.md](phase6-live-pass3.md)).
 
 
 ---

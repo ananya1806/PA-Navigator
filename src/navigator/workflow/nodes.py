@@ -480,13 +480,31 @@ def find_conflicts(facts: list[Evidence], observations: list[dict[str, Any]]) ->
     """Two sources that disagree about a test of the same kind and context (beyond TOLERANCE):
     a note vs the latest structured result, or (Phase 5, from the adversarial suite) two different
     notes when nothing structured settles it. Repeat readings within one note are not a conflict.
-    (ABG vs oximetry is not a conflict either: the policy prefers the ABG.)"""
+    (ABG vs oximetry is not a conflict either: the policy prefers the ABG.)
+
+    A note value whose context the quote doesn't state ("PaO2 50 mmHg", with "at rest" left out of the
+    quote, so the extractor's qualifier was downgraded) is still checked against the chart: it conflicts
+    when it matches none of the charted results of that kind (the latest in each context) and the chart
+    has a resting or context-less result to compare with. Not knowing the context must not hide a
+    contradiction (Phase 6, golden case 35 in the live pass^3 run). A value matching any charted context
+    is that test read without its qualifier; and with only sleep or exercise results charted, a different
+    value is expected (those pathways are about values that differ from rest)."""
     out = []
     usable = []
     for ev in facts:
         v = ev.value or {}
         kind, number, ctx = v.get("fact_type"), v.get("number"), v.get("context")
-        if kind not in TOLERANCE or number is None or ctx in (None, "unknown") or v.get("oxygen") == "supplemental":
+        if kind not in TOLERANCE or number is None or v.get("oxygen") == "supplemental":
+            continue
+        if ctx in (None, "unknown"):
+            latest_by_ctx = {o["context"]: o for o in observations if o["kind"] == kind}  # sorted: latest wins
+            charted = list(latest_by_ctx.values())
+            baseline = any(c in (None, "rest") for c in latest_by_ctx)
+            if baseline and all(abs(o["value"] - float(number)) > TOLERANCE[kind] for o in charted):
+                seen = ", ".join(f"{o['value']:g} ({o['context'] or 'context not recorded'}, {o['ref']}, {o['date']})"
+                                 for o in charted)
+                out.append(f"{ev.source_ref} says \"{ev.quote}\" ({kind} {float(number):g}, context not stated) "
+                           f"but the chart records {seen}")
             continue
         usable.append((ev, kind, float(number), ctx))
         same = [o for o in observations if o["kind"] == kind and o["context"] == ctx]
